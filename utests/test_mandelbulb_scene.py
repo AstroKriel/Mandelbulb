@@ -16,6 +16,8 @@ from hlidskjalf.scene_types import FloatArray
 
 ## local
 from mandelbulb import mandelbulb_scene
+from mandelbulb.light_types import Lighting, LightSource
+from mandelbulb.material_types import Material
 
 ##
 ## === HELPERS
@@ -23,10 +25,10 @@ from mandelbulb import mandelbulb_scene
 
 
 def compute_color_at_center(
-    lighting: mandelbulb_scene.Lighting,
+    scene: mandelbulb_scene.MandelbulbScene,
 ) -> FloatArray:
     """Look at the middle of the fractal from the -y side."""
-    return mandelbulb_scene.MandelbulbScene(lighting=lighting).compute_ray_colors(
+    return scene.compute_ray_colors(
         ray_origin=numpy.array([0.3, -3.0, 0.3]),
         ray_directions=numpy.array([[0.0, 1.0, 0.0]]),
     )
@@ -48,44 +50,41 @@ class TestMandelbulbScene(unittest.TestCase):
         )
         numpy.testing.assert_array_equal(ray_colors, numpy.zeros((2, 3)))
 
-    def test_lamp_behind_leaves_only_ambient_light(
+    def test_light_source_behind_leaves_only_ambient_light(
         self,
     ) -> None:
         ambient_color = compute_color_at_center(
-            mandelbulb_scene.Lighting(
-                diffuse=0.0,
-                specular=0.0,
+            mandelbulb_scene.MandelbulbScene(
+                material=Material(specular=0.0),
+                lighting=Lighting(diffuse=0.0),
             ),
         )
-        lit_color = compute_color_at_center(mandelbulb_scene.Lighting(light_azimuth=0.0))
-        shaded_color = compute_color_at_center(mandelbulb_scene.Lighting(light_azimuth=math.pi))
+        lit_color = compute_color_at_center(
+            mandelbulb_scene.MandelbulbScene(light_source=LightSource(azimuth=0.0)),
+        )
+        shaded_color = compute_color_at_center(
+            mandelbulb_scene.MandelbulbScene(light_source=LightSource(azimuth=math.pi)),
+        )
         self.assertGreater(lit_color[0, 0], ambient_color[0, 0] + 0.1)
         numpy.testing.assert_allclose(shaded_color, ambient_color, atol=0.1)
-
-    def test_lamp_follows_viewer(
-        self,
-    ) -> None:
-        lighting = mandelbulb_scene.Lighting(
-            light_azimuth=0.5 * math.pi,
-            light_height=1.0,
-        )
-        ## a quarter turn anticlockwise from above takes +x to +y
-        light_position = lighting.compute_light_position(numpy.array([3.0, 0.0, 0.5]))
-        numpy.testing.assert_allclose(light_position, (0.0, 3.0, 1.5), atol=1e-12)
 
     def test_fog_dims_the_surface(
         self,
     ) -> None:
         clear_color = compute_color_at_center(
-            mandelbulb_scene.Lighting(
-                fog_density=0.0,
-                max_reflections=0,
+            mandelbulb_scene.MandelbulbScene(
+                lighting=Lighting(
+                    fog_density=0.0,
+                    max_reflections=0,
+                ),
             ),
         )
         foggy_color = compute_color_at_center(
-            mandelbulb_scene.Lighting(
-                fog_density=1.0,
-                max_reflections=0,
+            mandelbulb_scene.MandelbulbScene(
+                lighting=Lighting(
+                    fog_density=1.0,
+                    max_reflections=0,
+                ),
             ),
         )
         self.assertGreater(foggy_color[0, 0], 0.0)

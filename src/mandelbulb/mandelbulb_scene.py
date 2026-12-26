@@ -5,8 +5,7 @@
 ##
 
 ## stdlib
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 ## third-party
 import numpy
@@ -17,6 +16,8 @@ from hlidskjalf.scene_types import Ball, FloatArray
 
 ## local
 from mandelbulb import _shade_surface, estimate_distances
+from mandelbulb.light_types import Lighting, LightSource
+from mandelbulb.material_types import Material
 
 ##
 ## === GLOBAL PARAMS
@@ -34,65 +35,9 @@ BOUNDING_BALL: Ball = Ball(
 
 
 @dataclass(frozen=True)
-class Lighting:
-    """
-    How the surface is lit; brightness is between 0 and 1, and brighter is clipped.
-
-    The lamp follows the viewer, so there is no dark side to rotate into.
-
-    Fields
-    ---
-    - `light_azimuth`:
-        How far the lamp is turned from the viewer about the z axis, in radians; anticlockwise from above.
-
-    - `light_height`:
-        How far the lamp is above the viewer.
-
-    - `shininess`:
-        Larger values give smaller highlights.
-
-    - `shadow_sharpness`:
-        Larger values give shadows with harder edges.
-
-    - `fog_density`:
-        How quickly the surface fades with distance, in inverse length.
-
-    - `reflection`:
-        The fraction of the brightness that comes from the mirrored ray.
-
-    - `max_reflections`:
-        How many times a ray may bounce.
-    """
-
-    light_azimuth: float = -0.6
-    light_height: float = 1.5
-    ambient: float = 0.25
-    diffuse: float = 1.0
-    specular: float = 0.4
-    shininess: float = 30.0
-    shadow_sharpness: float = 16.0
-    fog_density: float = 0.03
-    reflection: float = 0.3
-    max_reflections: int = 2
-
-    def compute_light_position(
-        self,
-        viewer_position: FloatArray,
-    ) -> tuple[float, float, float]:
-        cos_azimuth = math.cos(self.light_azimuth)
-        sin_azimuth = math.sin(self.light_azimuth)
-        viewer_x, viewer_y, viewer_z = viewer_position
-        return (
-            float(cos_azimuth * viewer_x - sin_azimuth * viewer_y),
-            float(sin_azimuth * viewer_x + cos_azimuth * viewer_y),
-            float(viewer_z + self.light_height),
-        )
-
-
-@dataclass(frozen=True)
 class MandelbulbScene:
     """
-    The Mandelbulb, lit by one lamp, on a black background.
+    The Mandelbulb, lit by one light source, on a black background.
 
     Fields
     ---
@@ -104,7 +49,9 @@ class MandelbulbScene:
     """
 
     power: float = 8.0
-    lighting: Lighting = field(default_factory=Lighting)
+    material: Material = Material()
+    light_source: LightSource = LightSource()
+    lighting: Lighting = Lighting()
     hit_tolerance: float = 5e-4
 
     def __post_init__(
@@ -127,7 +74,7 @@ class MandelbulbScene:
             ray_directions=ray_directions,
             ball=BOUNDING_BALL,
         )
-        light_x, light_y, light_z = self.lighting.compute_light_position(ray_origin)
+        light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
         brightnesses = _shade_surface.compute_brightnesses(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
@@ -141,12 +88,14 @@ class MandelbulbScene:
                 light_z=light_z,
                 ambient=self.lighting.ambient,
                 diffuse=self.lighting.diffuse,
-                specular=self.lighting.specular,
-                shininess=self.lighting.shininess,
                 shadow_sharpness=self.lighting.shadow_sharpness,
                 fog_density=self.lighting.fog_density,
-                reflection=self.lighting.reflection,
                 max_reflections=self.lighting.max_reflections,
+            ),
+            material_params=_shade_surface.MaterialParams(
+                specular=self.material.specular,
+                shininess=self.material.shininess,
+                reflection=self.material.reflection,
             ),
         )
         return numpy.repeat(numpy.minimum(brightnesses, 1.0)[:, numpy.newaxis], 3, axis=1)
