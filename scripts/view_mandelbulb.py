@@ -25,8 +25,8 @@ from mandelbulb import mandelbulb_scene, material_types
 ## === GLOBAL PARAMS
 ##
 
-## averaging a few pictures smooths the jagged edges, once the mouse rests
-NUM_PASSES: int = 8
+## averaging pictures while the mouse rests smooths jagged edges, and the noise of blurred reflections
+NUM_PASSES: int = 32
 
 ##
 ## === PROGRAM MAIN

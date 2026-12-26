@@ -28,6 +28,8 @@ from mandelbulb import mandelbulb_scene, material_types
 
 NUM_FRAMES: int = 8
 NUM_PIXELS: int = 800
+## averaging smooths jagged edges, and the noise of blurred reflections
+NUM_PASSES: int = 16
 OUTPUT_DIR: Path = Path(__file__).parent.parent / "gallery" / "orbit"
 
 ##
@@ -61,6 +63,7 @@ def main() -> None:
             render_pictures.render_picture(
                 scene,
                 camera=camera,
+                num_passes=NUM_PASSES,
             ),
             file_path=OUTPUT_DIR / f"mandelbulb_{frame_index:04d}.png",
         )
