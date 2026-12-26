@@ -8,7 +8,11 @@ The camera, the window, and saving pictures come from [`hlidskjalf`](https://git
   <img src="./gallery/materials.png" width="100%">
 </p>
 
-The same view in the three ready-made materials: plain, gold, and coral.
+The same view in the three ready-made materials: plain, gold, and coral. Below, gold from close by, with a glossiness of 0.3, 0.8, and 1.
+
+<p align="center">
+  <img src="./gallery/glossiness.png" width="100%">
+</p>
 
 The pictures below were made with the first version of this project.
 
@@ -50,7 +54,7 @@ uv run scripts/view_mandelbulb.py coral
 To make your own, start from a ready-made one in `material_types.py`:
 
 ```python
-material = dataclasses.replace(material_types.GOLD, reflection=0.5)
+material = dataclasses.replace(material_types.GOLD, glossiness=0.4)
 scene = mandelbulb_scene.MandelbulbScene(material=material)
 ```
 
@@ -67,6 +71,8 @@ uv run pytest
 - The surface faces the way that the distance grows fastest.
 - A point is coloured by where the fractal's own map takes it: how close its path comes to the centre, the equator, and the meridians (an orbit trap).
 - Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
+- Glossiness sets the size of the highlights and the blur of the reflections. The blur comes from tilting each mirrored ray at random, so a picture starts noisy, and clears up as more are averaged.
+- Metals tint what they mirror; other surfaces do not.
 
 ## Project layout
 
@@ -82,6 +88,7 @@ uv run pytest
 │       ├── light_types.py  # where the light comes from, and how it behaves
 │       ├── material_types.py  # what the surface is made of
 │       ├── trace_orbits.py  # where the map takes a point, which picks its colour
+│       ├── sample_reflections.py  # mirrored rays, tilted at random on rough surfaces
 │       ├── vector_operators.py  # dot products, mirrored directions, and blends
 │       ├── _shade_surface.py  # the compiled loops that find and light the surface
 │       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
