@@ -12,6 +12,9 @@ dependencies = [
   "numpy>=2.2",
 ]
 
+[project.scripts]
+mandelbulb = "mandelbulb.user_interface:main"
+
 ## personal libraries are pinned to a commit until their first tagged release
 [tool.uv.sources]
 hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "cd99ee2aad357047b2b473fb25dac59dacbe6e4c" }
@@ -38,7 +41,7 @@ pythonpath = ["src"]
 testpaths = ["utests"]
 
 [tool.pyright]
-include = ["src", "scripts", "utests"]
+include = ["src", "utests"]
 extraPaths = ["src"]
 
 ## --- rules to enforce
