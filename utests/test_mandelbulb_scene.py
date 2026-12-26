@@ -13,6 +13,7 @@ import numpy
 
 ## personal
 from hlidskjalf import create_camera_rays
+from hlidskjalf.backdrop import Backdrop, create_solid_backdrop
 from hlidskjalf.scene_types import FloatArray, OrbitCamera
 
 ## local
@@ -30,6 +31,7 @@ RED: Palette = Palette(
     equator_color=(1.0, 0.0, 0.0),
     center_color=(1.0, 0.0, 0.0),
 )
+BLACK_BACKDROP: Backdrop = create_solid_backdrop((0.0, 0.0, 0.0))
 
 ##
 ## === HELPERS
@@ -72,14 +74,33 @@ def compute_colors_across(
 
 class TestMandelbulbScene(unittest.TestCase):
 
-    def test_miss_is_black(
+    def test_miss_shows_the_backdrop(
         self,
     ) -> None:
-        ray_colors = mandelbulb_scene.MandelbulbScene().compute_ray_colors(
+        scene = mandelbulb_scene.MandelbulbScene()
+        ray_directions = numpy.array([[1.0, 0.0, 0.0], [0.0, -0.6, 0.8]])
+        ray_colors = scene.compute_ray_colors(
             ray_origin=numpy.array([0.0, -3.0, 0.0]),
-            ray_directions=numpy.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0]]),
+            ray_directions=ray_directions,
         )
-        numpy.testing.assert_array_equal(ray_colors, numpy.zeros((2, 3)))
+        numpy.testing.assert_allclose(ray_colors, scene.backdrop.compute_colors(ray_directions))
+
+    def test_backdrop_is_reflected_but_lights_nothing(
+        self,
+    ) -> None:
+        dark_backdrop, bright_backdrop = (
+            create_solid_backdrop((brightness, brightness, brightness)) for brightness in (0.0, 1.0)
+        )
+        for reflection, is_brighter in [(0.0, False), (0.5, True)]:
+            dark_color, bright_color = (
+                compute_color_at_center(
+                    mandelbulb_scene.MandelbulbScene(
+                        material=Material(reflection=reflection),
+                        backdrop=backdrop,
+                    ),
+                )[0, 0] for backdrop in (dark_backdrop, bright_backdrop)
+            )
+            self.assertEqual(bool(bright_color > dark_color), is_brighter)
 
     def test_light_source_behind_leaves_only_ambient_light(
         self,
@@ -160,6 +181,7 @@ class TestMandelbulbScene(unittest.TestCase):
                     diffuse=0.0,
                     max_reflections=0,
                 ),
+                backdrop=BLACK_BACKDROP,
             ),
         )
         self.assertGreater(float(numpy.max(ray_colors)), 0.5)
@@ -175,6 +197,7 @@ class TestMandelbulbScene(unittest.TestCase):
                 mandelbulb_scene.MandelbulbScene(
                     material=Material(film_thickness=film_thickness),
                     lighting=Lighting(max_reflections=0),
+                    backdrop=BLACK_BACKDROP,
                 ),
             ) for film_thickness in (0.0, 400.0)
         )
