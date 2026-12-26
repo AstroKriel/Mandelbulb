@@ -8,9 +8,6 @@
 import math
 from dataclasses import dataclass
 
-## personal
-from hlidskjalf.scene_types import FloatArray
-
 ##
 ## === DATA TYPES
 ##
@@ -19,31 +16,34 @@ from hlidskjalf.scene_types import FloatArray
 @dataclass(frozen=True)
 class LightSource:
     """
-    Where the light comes from; it follows the viewer, so there is no dark side to rotate into.
+    Where the light comes from; it is fixed in space, like the backdrop, so one side of the scene is lit and the other is in shadow.
+
+    The angles mean the same as those of `OrbitCamera`: a viewer with the same two looks straight along the light.
 
     Fields
     ---
     - `azimuth`:
-        How far the light source is turned from the viewer about the z axis, in radians; anticlockwise from above.
+        Angle around the z axis, in radians; anticlockwise when seen from above, and zero on the -y side.
 
-    - `height`:
-        How far the light source is above the viewer.
+    - `elevation`:
+        Angle above the horizontal plane, in radians.
+
+    - `distance`:
+        How far it is from the centre of the scene.
     """
 
-    azimuth: float = -0.6
-    height: float = 1.5
+    azimuth: float = 0.0
+    elevation: float = 1.0
+    distance: float = 5.0
 
     def compute_position(
         self,
-        viewer_position: FloatArray,
     ) -> tuple[float, float, float]:
-        cos_azimuth = math.cos(self.azimuth)
-        sin_azimuth = math.sin(self.azimuth)
-        viewer_x, viewer_y, viewer_z = viewer_position
+        horizontal_distance = self.distance * math.cos(self.elevation)
         return (
-            float(cos_azimuth * viewer_x - sin_azimuth * viewer_y),
-            float(sin_azimuth * viewer_x + cos_azimuth * viewer_y),
-            float(viewer_z + self.height),
+            horizontal_distance * math.sin(self.azimuth),
+            -horizontal_distance * math.cos(self.azimuth),
+            self.distance * math.sin(self.elevation),
         )
 
 
@@ -70,7 +70,7 @@ class Lighting:
         How many times a ray may bounce.
     """
 
-    ambient: float = 0.25
+    ambient: float = 0.5
     diffuse: float = 1.0
     shadow_sharpness: float = 16.0
     fog_density: float = 0.03

@@ -88,7 +88,7 @@ class MandelbulbScene:
             ray_directions=ray_directions,
             ball=BOUNDING_BALL,
         )
-        light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
+        light_x, light_y, light_z = self.light_source.compute_position()
         palette = self.material.palette
         glow_red, glow_green, glow_blue = self.material.glow_color
         return _follow_rays.compute_ray_colors(
