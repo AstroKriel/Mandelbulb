@@ -5,7 +5,7 @@
 ##
 
 ## stdlib
-from typing import NamedTuple, TypeAlias
+from typing import NamedTuple
 
 ## third-party
 import numba
@@ -13,7 +13,9 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
+from mandelbulb import sample_reflections, trace_orbits, vector_operators
 from mandelbulb.estimate_distances import estimate_distance
+from mandelbulb.vector_operators import Vector
 
 ##
 ## === GLOBAL PARAMS
@@ -26,7 +28,9 @@ MAX_OCCLUSION_DISTANCE: float = 1.0
 ## a mirrored ray starts inside the bounding ball, so it has left the ball after one diameter
 MAX_BOUNCE_DISTANCE: float = 4.0
 
-Vector: TypeAlias = tuple[float, float, float]
+##
+## === DATA TYPES
+##
 
 
 class LightingParams(NamedTuple):
@@ -43,46 +47,13 @@ class LightingParams(NamedTuple):
 
 
 class MaterialParams(NamedTuple):
-    """The fields of `material_types.Material`, in a form that compiled loops can read."""
+    """The numbers that describe a `material_types.Material`, in a form that compiled loops can read."""
 
-    specular: float
-    shininess: float
+    reflection_exponent: float
+    highlight_exponent: float
+    highlight_brightness: float
     reflection: float
-
-
-##
-## === VECTORS
-##
-
-
-@numba.njit(error_model="numpy")
-def _compute_dot(
-    vector_a: Vector,
-    vector_b: Vector,
-) -> float:
-    return vector_a[0] * vector_b[0] + vector_a[1] * vector_b[1] + vector_a[2] * vector_b[2]
-
-
-@numba.njit(error_model="numpy")
-def _move_point(
-    point: Vector,
-    direction: Vector,
-    distance: float,
-) -> Vector:
-    return (
-        point[0] + distance * direction[0],
-        point[1] + distance * direction[1],
-        point[2] + distance * direction[2],
-    )
-
-
-@numba.njit(error_model="numpy")
-def _mirror_direction(
-    direction: Vector,
-    normal: Vector,
-) -> Vector:
-    """Reverse the part of the direction that is along the normal."""
-    return _move_point(direction, normal, -2.0 * _compute_dot(direction, normal))
+    metalness: float
 
 
 ##
@@ -108,7 +79,7 @@ def _find_surface(
     for _ in range(MAX_SURFACE_STEPS):
         if distance >= exit_distance:
             break
-        point = _move_point(ray_origin, ray_direction, distance)
+        point = vector_operators.move_point(ray_origin, ray_direction, distance)
         gap = estimate_distance(point[0], point[1], point[2], power)
         if gap < hit_tolerance * distance:
             return distance
@@ -133,6 +104,32 @@ def _estimate_normal(
     return (slope_x / slope_magn, slope_y / slope_magn, slope_z / slope_magn)
 
 
+@numba.njit(error_model="numpy")
+def _compute_surface_color(
+    point: Vector,
+    power: float,
+    palette_colors: NDArray[numpy.float64],
+) -> Vector:
+    """Blend the palette by where the map takes the point."""
+    center_closeness, equator_closeness, meridian_closeness = trace_orbits.compute_orbit_closeness(
+        point,
+        power,
+    )
+    color = (palette_colors[0, 0], palette_colors[0, 1], palette_colors[0, 2])
+    for color_index, closeness in (
+        (1, meridian_closeness),
+        (2, equator_closeness),
+        (3, center_closeness),
+    ):
+        next_color = (
+            palette_colors[color_index, 0],
+            palette_colors[color_index, 1],
+            palette_colors[color_index, 2],
+        )
+        color = vector_operators.blend_vectors(color, next_color, closeness)
+    return color
+
+
 ##
 ## === LIGHT
 ##
@@ -153,7 +150,7 @@ def _compute_shadow(
     for _ in range(MAX_SHADOW_STEPS):
         if distance >= light_distance:
             break
-        shadow_point = _move_point(point, light_direction, distance)
+        shadow_point = vector_operators.move_point(point, light_direction, distance)
         gap = estimate_distance(shadow_point[0], shadow_point[1], shadow_point[2], power)
         visible_fraction = min(visible_fraction, sharpness * gap / distance)
         if gap < 0.1 * start_distance:
@@ -172,10 +169,11 @@ def _compute_openness(
     total_occlusion = 0.0
     for sample_index in range(NUM_OCCLUSION_SAMPLES):
         height = (sample_index + 1) * MAX_OCCLUSION_DISTANCE / NUM_OCCLUSION_SAMPLES
-        sample_point = _move_point(point, normal, height)
+        sample_point = vector_operators.move_point(point, normal, height)
         gap = estimate_distance(sample_point[0], sample_point[1], sample_point[2], power)
         total_occlusion += (height - min(gap, height)) / height
-    return 1.0 - total_occlusion / NUM_OCCLUSION_SAMPLES
+    ## gaps inside the fractal are negative, which could block more than all of the light
+    return max(1.0 - total_occlusion / NUM_OCCLUSION_SAMPLES, 0.0)
 
 
 @numba.njit(error_model="numpy")
@@ -187,27 +185,26 @@ def _shade_point(
     offset: float,
     lighting_params: LightingParams,
     material_params: MaterialParams,
-) -> float:
-    """Compute how bright a point on the surface looks: ambient, diffuse, and specular light (the Phong model)."""
+    surface_color: Vector,
+    mirror_color: Vector,
+) -> Vector:
+    """Compute how a point on the surface looks; `surface_color` tints the ambient and diffuse light, and `mirror_color` the highlight (the Phong model)."""
     light_position = (lighting_params.light_x, lighting_params.light_y, lighting_params.light_z)
-    to_light = _move_point(light_position, point, -1.0)
+    to_light = vector_operators.move_point(light_position, point, -1.0)
     light_distance = numpy.sqrt(
-        _compute_dot(
+        vector_operators.compute_dot(
             to_light,
             to_light,
         ),
     )
-    light_direction = _move_point((0.0, 0.0, 0.0), to_light, 1.0 / light_distance)
-    brightness = lighting_params.ambient * _compute_openness(point, normal, power)
-    cos_light_angle = _compute_dot(normal, light_direction)
+    light_direction = vector_operators.move_point((0.0, 0.0, 0.0), to_light, 1.0 / light_distance)
+    tinted_brightness = lighting_params.ambient * _compute_openness(point, normal, power)
+    cos_light_angle = vector_operators.compute_dot(normal, light_direction)
     ## a surface that faces away from the light only gets the ambient part
     if cos_light_angle <= 0.0:
-        return brightness
-    cos_mirror_angle = max(_compute_dot(_mirror_direction(ray_direction, normal), light_direction), 0.0)
-    direct_brightness = (
-        lighting_params.diffuse * cos_light_angle +
-        material_params.specular * cos_mirror_angle**material_params.shininess
-    )
+        return vector_operators.move_point((0.0, 0.0, 0.0), surface_color, tinted_brightness)
+    mirrored_direction = vector_operators.mirror_direction(ray_direction, normal)
+    cos_mirror_angle = max(vector_operators.compute_dot(mirrored_direction, light_direction), 0.0)
     visible_fraction = _compute_shadow(
         point,
         light_direction,
@@ -216,7 +213,16 @@ def _shade_point(
         lighting_params.shadow_sharpness,
         10.0 * offset,
     )
-    return brightness + visible_fraction * direct_brightness
+    tinted_brightness += visible_fraction * lighting_params.diffuse * cos_light_angle
+    highlight = (
+        visible_fraction * material_params.highlight_brightness *
+        cos_mirror_angle**material_params.highlight_exponent
+    )
+    return vector_operators.move_point(
+        vector_operators.move_point((0.0, 0.0, 0.0), mirror_color, highlight),
+        surface_color,
+        tinted_brightness,
+    )
 
 
 ##
@@ -225,7 +231,7 @@ def _shade_point(
 
 
 @numba.njit(error_model="numpy")
-def _compute_ray_brightness(
+def _compute_ray_color(
     ray_origin: Vector,
     ray_direction: Vector,
     enter_distance: float,
@@ -234,10 +240,11 @@ def _compute_ray_brightness(
     hit_tolerance: float,
     lighting_params: LightingParams,
     material_params: MaterialParams,
-) -> float:
-    """Follow one ray to the surface and through its reflections; a ray that hits nothing is black."""
-    ray_brightness = 0.0
-    ray_weight = 1.0
+    palette_colors: NDArray[numpy.float64],
+) -> Vector:
+    """Follow one ray to the surface and through its reflections; a ray that hits nothing is black. Metals tint what they mirror."""
+    ray_color = (0.0, 0.0, 0.0)
+    ray_weight = (1.0, 1.0, 1.0)
     for bounce_index in range(lighting_params.max_reflections + 1):
         distance = _find_surface(
             ray_origin,
@@ -250,13 +257,18 @@ def _compute_ray_brightness(
         if distance < 0.0:
             break
         offset = hit_tolerance * distance
-        point = _move_point(ray_origin, ray_direction, distance)
+        point = vector_operators.move_point(ray_origin, ray_direction, distance)
         normal = _estimate_normal(point, power, offset)
-        ray_weight *= numpy.exp(-lighting_params.fog_density * distance)
         mirrored_fraction = material_params.reflection
         if bounce_index == lighting_params.max_reflections:
             mirrored_fraction = 0.0
-        surface_brightness = _shade_point(
+        surface_color = _compute_surface_color(point, power, palette_colors)
+        mirror_color = vector_operators.blend_vectors(
+            (1.0, 1.0, 1.0),
+            surface_color,
+            material_params.metalness,
+        )
+        point_color = _shade_point(
             point,
             ray_direction,
             normal,
@@ -264,24 +276,39 @@ def _compute_ray_brightness(
             offset,
             lighting_params,
             material_params,
+            surface_color,
+            mirror_color,
         )
-        ray_brightness += ray_weight * (1.0 - mirrored_fraction) * surface_brightness
-        ray_weight *= mirrored_fraction
-        if ray_weight == 0.0:
+        fog_transmittance = numpy.exp(-lighting_params.fog_density * distance)
+        ray_color = vector_operators.move_point(
+            ray_color,
+            vector_operators.multiply_vectors(ray_weight, point_color),
+            fog_transmittance * (1.0 - mirrored_fraction),
+        )
+        if mirrored_fraction == 0.0:
             break
+        ray_weight = vector_operators.move_point(
+            (0.0, 0.0, 0.0),
+            vector_operators.multiply_vectors(ray_weight, mirror_color),
+            fog_transmittance * mirrored_fraction,
+        )
         ## start the mirrored ray just off the surface, so that it does not hit where it left
-        ray_origin = _move_point(point, normal, 2.0 * offset)
-        ray_direction = _mirror_direction(ray_direction, normal)
+        ray_origin = vector_operators.move_point(point, normal, 2.0 * offset)
+        ray_direction = sample_reflections.sample_reflected_direction(
+            ray_direction,
+            normal,
+            material_params.reflection_exponent,
+        )
         enter_distance = 10.0 * offset
         exit_distance = MAX_BOUNCE_DISTANCE
-    return ray_brightness
+    return ray_color
 
 
 @numba.njit(
     parallel=True,
     error_model="numpy",
 )
-def compute_brightnesses(
+def compute_ray_colors(
     ray_origin: NDArray[numpy.float64],
     ray_directions: NDArray[numpy.float64],
     enter_distances: NDArray[numpy.float64],
@@ -290,12 +317,25 @@ def compute_brightnesses(
     hit_tolerance: float,
     lighting_params: LightingParams,
     material_params: MaterialParams,
+    palette_colors: NDArray[numpy.float64],
+    ray_seeds: NDArray[numpy.int64],
 ) -> NDArray[numpy.float64]:
-    """Compute the brightness seen along each ray; rays run in parallel."""
+    """
+    Compute the colour seen along each ray; rays run in parallel, and the shape is (num_rays, 3).
+
+    Parameters
+    ---
+    - `palette_colors`:
+        Shape (4, 3); the fields of `material_types.Palette`, in order.
+
+    - `ray_seeds`:
+        One for each ray, so that the random tilts do not depend on which thread follows it.
+    """
     num_rays = ray_directions.shape[0]
-    brightnesses = numpy.zeros(num_rays)
+    ray_colors = numpy.zeros((num_rays, 3))
     for ray_index in numba.prange(num_rays):
-        brightnesses[ray_index] = _compute_ray_brightness(
+        numpy.random.seed(ray_seeds[ray_index])
+        ray_color = _compute_ray_color(
             (ray_origin[0], ray_origin[1], ray_origin[2]),
             (ray_directions[ray_index, 0], ray_directions[ray_index, 1], ray_directions[ray_index, 2]),
             enter_distances[ray_index],
@@ -304,8 +344,11 @@ def compute_brightnesses(
             hit_tolerance,
             lighting_params,
             material_params,
+            palette_colors,
         )
-    return brightnesses
+        for channel_index in range(3):
+            ray_colors[ray_index, channel_index] = ray_color[channel_index]
+    return ray_colors
 
 
 ## } MODULE

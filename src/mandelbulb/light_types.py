@@ -50,7 +50,7 @@ class LightSource:
 @dataclass(frozen=True)
 class Lighting:
     """
-    How light behaves in the scene, whatever it falls on; brightness is between 0 and 1, and brighter is clipped.
+    How light behaves in the scene, whatever it falls on; a brightness of 1 is white, and pictures clip anything brighter.
 
     Fields
     ---

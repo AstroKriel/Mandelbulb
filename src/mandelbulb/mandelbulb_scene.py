@@ -5,7 +5,7 @@
 ##
 
 ## stdlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 ## third-party
 import numpy
@@ -46,6 +46,9 @@ class MandelbulbScene:
 
     - `hit_tolerance`:
         How close a ray must get to count as a hit, as a fraction of the distance it has travelled.
+
+    - `random_generator`:
+        Tilts the mirrored rays, for a glossiness below 1. It moves on with every picture, so that no two have the same noise.
     """
 
     power: float = 8.0
@@ -53,6 +56,7 @@ class MandelbulbScene:
     light_source: LightSource = LightSource()
     lighting: Lighting = Lighting()
     hit_tolerance: float = 5e-4
+    random_generator: numpy.random.Generator = field(default_factory=lambda: numpy.random.default_rng(0))
 
     def __post_init__(
         self,
@@ -68,14 +72,15 @@ class MandelbulbScene:
         ray_origin: FloatArray,
         ray_directions: FloatArray,
     ) -> FloatArray:
-        """Compute the shade of gray seen along each ray; shape (num_rays, 3)."""
+        """Compute the colour seen along each ray, which may be brighter than 1; shape (num_rays, 3)."""
         enter_distances, exit_distances = compute_intersections.compute_ball_interval(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
             ball=BOUNDING_BALL,
         )
         light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
-        brightnesses = _shade_surface.compute_brightnesses(
+        palette = self.material.palette
+        return _shade_surface.compute_ray_colors(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
             enter_distances=enter_distances,
@@ -93,12 +98,26 @@ class MandelbulbScene:
                 max_reflections=self.lighting.max_reflections,
             ),
             material_params=_shade_surface.MaterialParams(
-                specular=self.material.specular,
-                shininess=self.material.shininess,
+                reflection_exponent=self.material.reflection_exponent,
+                highlight_exponent=self.material.highlight_exponent,
+                highlight_brightness=self.material.highlight_brightness,
                 reflection=self.material.reflection,
+                metalness=self.material.metalness,
+            ),
+            palette_colors=numpy.array(
+                [
+                    palette.base_color,
+                    palette.meridian_color,
+                    palette.equator_color,
+                    palette.center_color,
+                ],
+            ),
+            ray_seeds=self.random_generator.integers(
+                low=0,
+                high=2**32,
+                size=ray_directions.shape[0],
             ),
         )
-        return numpy.repeat(numpy.minimum(brightnesses, 1.0)[:, numpy.newaxis], 3, axis=1)
 
 
 ## } MODULE

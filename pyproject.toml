@@ -48,3 +48,4 @@ reportMissingTypeStubs = false  # third-party packages rarely ship stubs
 ## --- rules to suppress
 reportAny = "none"  # cascade from numpy reductions, which return Any
 reportUnusedCallResult = "none"  # tests call for the error that is raised, not the result
+reportUnknownArgumentType = "none"  # cascade from `numpy.random.Generator.integers`

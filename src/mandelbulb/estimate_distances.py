@@ -8,6 +8,9 @@
 import numba
 import numpy
 
+## local
+from mandelbulb.vector_operators import Vector
+
 ##
 ## === GLOBAL PARAMS
 ##
@@ -50,6 +53,38 @@ def _multiply_angle(
 
 
 ##
+## === MAP
+##
+
+
+@numba.njit(error_model="numpy")
+def apply_map(
+    point: Vector,
+    start_point: Vector,
+    radius: float,
+    powered_radius: float,
+    power: float,
+) -> Vector:
+    """
+    Raise a point to a power in spherical coordinates, and add the starting point.
+
+    The poles of the fractal lie along the y axis, as they always have in this project. `radius` is the length of `point`, which must not be zero, and `powered_radius` is `radius^power`; the caller needs both anyway.
+    """
+    x, y, z = point
+    axis_distance = numpy.sqrt(x**2 + z**2)
+    cos_polar, sin_polar = _multiply_angle(-y / radius, axis_distance / radius, power)
+    cos_azimuthal, sin_azimuthal = 1.0, 0.0
+    ## the azimuth is undefined on the axis, where it makes no difference
+    if axis_distance > 0.0:
+        cos_azimuthal, sin_azimuthal = _multiply_angle(x / axis_distance, z / axis_distance, power)
+    return (
+        start_point[0] + powered_radius * sin_polar * cos_azimuthal,
+        start_point[1] - powered_radius * cos_polar,
+        start_point[2] + powered_radius * sin_polar * sin_azimuthal,
+    )
+
+
+##
 ## === DISTANCE TO THE FRACTAL
 ##
 
@@ -64,33 +99,19 @@ def estimate_distance(
     """
     Estimate how far a point is from the Mandelbulb; zero or less inside.
 
-    The map raises a point to a power in spherical coordinates and adds the starting point, over and over. How fast the radius grows as the starting point moves says how far away the edge is. The poles of the fractal lie along the y axis, as they always have in this project.
+    The map is applied over and over. How fast the radius grows as the starting point moves says how far away the edge is.
     """
-    iterated_x = position_x
-    iterated_y = position_y
-    iterated_z = position_z
+    start_point = (position_x, position_y, position_z)
+    point = start_point
     radius = 0.0
     radius_derivative = 1.0
     for _ in range(NUM_ITERATIONS):
-        radius = numpy.sqrt(iterated_x**2 + iterated_y**2 + iterated_z**2)
+        radius = numpy.sqrt(point[0]**2 + point[1]**2 + point[2]**2)
         if radius > ESCAPE_RADIUS or radius == 0.0:
             break
-        axis_distance = numpy.sqrt(iterated_x**2 + iterated_z**2)
-        cos_polar, sin_polar = _multiply_angle(-iterated_y / radius, axis_distance / radius, power)
-        cos_azimuthal, sin_azimuthal = 1.0, 0.0
-        ## the azimuth is undefined on the axis, where it makes no difference
-        if axis_distance > 0.0:
-            cos_azimuthal, sin_azimuthal = _multiply_angle(
-                iterated_x / axis_distance,
-                iterated_z / axis_distance,
-                power,
-            )
         radius_growth = radius**(power - 1.0)
         radius_derivative = power * radius_growth * radius_derivative + 1.0
-        powered_radius = radius_growth * radius
-        iterated_x = position_x + powered_radius * sin_polar * cos_azimuthal
-        iterated_y = position_y - powered_radius * cos_polar
-        iterated_z = position_z + powered_radius * sin_polar * sin_azimuthal
+        point = apply_map(point, start_point, radius, radius_growth * radius, power)
     if radius == 0.0:
         return 0.0
     return 0.5 * numpy.log(radius) * radius / radius_derivative
