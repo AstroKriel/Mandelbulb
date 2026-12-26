@@ -17,7 +17,7 @@ from huginn import (
 
 ## local
 from mandelbulb import material_types
-from mandelbulb.commands import save_orbit, view_scene
+from mandelbulb.commands import render_orbit, view_scene
 from mandelbulb.material_types import Material
 
 ##
@@ -36,10 +36,23 @@ def _convert_str_to_material(
     return material_types.MATERIALS[text]
 
 
+def _convert_str_to_num_frames(
+    text: str,
+) -> int:
+    ## `isdecimal` also rejects a minus sign and a decimal point
+    if not text.isdecimal() or int(text) == 0:
+        raise argparse.ArgumentTypeError(f"number of frames must be a whole number above 0; got `{text}`.")
+    return int(text)
+
+
 class InputValueTypes(cmd_args.InputValueTypes):
     MATERIAL: ClassVar[cmd_args.InputValueType] = cmd_args.InputValueType(
-        placeholder_name="material",
+        placeholder_name="name",
         convert_fn=_convert_str_to_material,
+    )
+    NUM_FRAMES: ClassVar[cmd_args.InputValueType] = cmd_args.InputValueType(
+        placeholder_name="number",
+        convert_fn=_convert_str_to_num_frames,
     )
 
 
@@ -47,11 +60,10 @@ class InputValueTypes(cmd_args.InputValueTypes):
 ## === SHARED ARGUMENTS
 ##
 
-_MATERIAL_ARG = cmd_args.PositionalArgument(
-    param_name="material",
+_MATERIAL_ARG = cmd_args.NamedArgument(
+    long_arg_name="material",
     description=f"what the surface is made of: {MATERIAL_NAMES_TEXT} (default: {DEFAULT_MATERIAL_NAME})",
     input_value_type=InputValueTypes.MATERIAL,
-    allowed_num_input_values=cmd_args.AllowedNumInputValues.ZERO_OR_ONE,
     default_value=material_types.MATERIALS[DEFAULT_MATERIAL_NAME],
 )
 
@@ -73,10 +85,18 @@ COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
                     args=[_MATERIAL_ARG],
                 ),
                 manage_cli.Command(
-                    name="save-orbit",
-                    description=f"save pictures from all the way around, in ./{save_orbit.OUTPUT_DIR_NAME}/",
-                    fn=save_orbit.save_orbit,
-                    args=[_MATERIAL_ARG],
+                    name="render-orbit",
+                    description="save frames from all the way around, in a folder inside the current one",
+                    fn=render_orbit.render_orbit,
+                    args=[
+                        _MATERIAL_ARG,
+                        cmd_args.NamedArgument(
+                            long_arg_name="num-frames",
+                            description=f"how many frames to spread over the orbit (default: {render_orbit.DEFAULT_NUM_FRAMES})",
+                            input_value_type=InputValueTypes.NUM_FRAMES,
+                            default_value=render_orbit.DEFAULT_NUM_FRAMES,
+                        ),
+                    ],
                 ),
             ],
         ),

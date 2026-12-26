@@ -18,7 +18,7 @@ from huginn import manage_cli, manage_log
 
 ## local
 from mandelbulb import material_types, user_interface
-from mandelbulb.commands import save_orbit
+from mandelbulb.commands import render_orbit
 
 ##
 ## === HELPERS
@@ -72,19 +72,16 @@ class TestMaterialArgument(unittest.TestCase):
         self,
         *argv: str,
     ) -> material_types.Material:
-        """Run `save-orbit` without rendering, and return the material that the scene is made with."""
-        with (
-            mock.patch.object(save_orbit, "MandelbulbScene") as scene_class,
-            mock.patch.object(save_orbit, "NUM_PICTURES", 0),
-        ):
-            run_tool("save-orbit", *argv)
+        """Run `render-orbit` without rendering, and return the material that the scene is made with."""
+        with mock.patch.object(render_orbit, "MandelbulbScene") as scene_class:
+            run_tool("--dry-run", "render-orbit", *argv)
         return scene_class.call_args.kwargs["material"]
 
     def test_name_becomes_material(
         self,
     ) -> None:
         for material_name, material in material_types.MATERIALS.items():
-            self.assertIs(self.get_material(material_name), material)
+            self.assertIs(self.get_material("--material", material_name), material)
 
     def test_gold_without_a_name(
         self,
@@ -94,28 +91,35 @@ class TestMaterialArgument(unittest.TestCase):
     def test_wrong_name_lists_the_options(
         self,
     ) -> None:
-        output = run_tool("save-orbit", "glod")
+        output = run_tool("render-orbit", "--material", "glod")
         self.assertIn("material must be one of plain, gold, coral; got `glod`.", output)
 
 
-class TestSaveOrbit(unittest.TestCase):
+class TestRenderOrbit(unittest.TestCase):
 
-    def test_saves_in_the_current_folder(
+    def test_saves_the_requested_number_of_frames(
         self,
     ) -> None:
         with (
             tempfile.TemporaryDirectory() as temporary_dir,
             contextlib.chdir(temporary_dir),
-            mock.patch.multiple(save_orbit, NUM_PICTURES=2, NUM_PIXELS=8, NUM_PASSES=1),
+            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
         ):
-            run_tool("--dry-run", "save-orbit")
+            run_tool("--dry-run", "render-orbit", "--num-frames", "3")
             self.assertEqual(list(Path(temporary_dir).iterdir()), [])
-            run_tool("save-orbit")
-            file_paths = sorted((Path(temporary_dir) / save_orbit.OUTPUT_DIR_NAME).iterdir())
+            run_tool("render-orbit", "--num-frames", "3")
+            output_dir = Path(temporary_dir) / "mandelbulb_orbit-num_frames=3"
             self.assertEqual(
-                [_file_path.name for _file_path in file_paths],
-                ["mandelbulb_0000.png", "mandelbulb_0001.png"],
+                sorted(_file_path.name for _file_path in output_dir.iterdir()),
+                ["mandelbulb_0000.png", "mandelbulb_0001.png", "mandelbulb_0002.png"],
             )
+
+    def test_number_of_frames_must_be_positive(
+        self,
+    ) -> None:
+        for text in ["0", "-3", "2.5", "many"]:
+            output = run_tool("render-orbit", f"--num-frames={text}")
+            self.assertIn(f"number of frames must be a whole number above 0; got `{text}`.", output)
 
 
 ##

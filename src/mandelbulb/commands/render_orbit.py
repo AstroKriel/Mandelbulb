@@ -21,18 +21,17 @@ from mandelbulb.material_types import Material
 ## === GLOBAL PARAMS
 ##
 
-NUM_PICTURES: int = 8
+DEFAULT_NUM_FRAMES: int = 8
 NUM_PIXELS: int = 800
 ## averaging smooths jagged edges, and the noise of blurred reflections
 NUM_PASSES: int = 16
-OUTPUT_DIR_NAME: str = "mandelbulb_orbit"
 
 ##
 ## === COMMAND
 ##
 
 
-def render_and_save_picture(
+def render_and_save_frame(
     *,
     scene: MandelbulbScene,
     azimuth: float,
@@ -57,28 +56,33 @@ def render_and_save_picture(
     )
 
 
-def save_orbit(
+def render_orbit(
     *,
     material: Material,
+    num_frames: int,
 ) -> None:
-    """Save pictures from all the way around, in a folder inside the current one; pictures from an earlier run are replaced."""
-    output_dir = Path.cwd() / OUTPUT_DIR_NAME
-    manage_log.log_task(f"saving {NUM_PICTURES} pictures of the Mandelbulb in {output_dir}")
+    """
+    Save frames spread evenly over one orbit, in a folder inside the current one.
+
+    The folder is named after the number of frames, so that two orbits never mix; the same number again replaces them.
+    """
+    output_dir = Path.cwd() / f"mandelbulb_orbit-num_frames={num_frames}"
+    manage_log.log_task(f"rendering {num_frames} frames around the Mandelbulb, in {output_dir}")
     scene = MandelbulbScene(material=material)
-    for picture_index in range(NUM_PICTURES):
-        file_path = output_dir / f"mandelbulb_{picture_index:04d}.png"
+    for frame_index in range(num_frames):
+        file_path = output_dir / f"mandelbulb_{frame_index:04d}.png"
         manage_shell.run_fn(
-            fn=render_and_save_picture,
+            fn=render_and_save_frame,
             fn_kwargs={
                 "scene": scene,
-                "azimuth": 2.0 * math.pi * picture_index / NUM_PICTURES,
+                "azimuth": 2.0 * math.pi * frame_index / num_frames,
                 "file_path": file_path,
             },
-            purpose=f"render picture {picture_index + 1} of {NUM_PICTURES}",
+            purpose=f"render frame {frame_index + 1} of {num_frames}",
             items={"file": file_path.name},
         )
     manage_log.log_outcome(
-        "saved the pictures",
+        "saved the frames",
         status=manage_log.OutcomeStatus.SUCCESS,
     )
 
