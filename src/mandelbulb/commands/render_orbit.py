@@ -14,6 +14,7 @@ from hlidskjalf.scene_types import OrbitCamera
 from huginn import manage_log, manage_shell
 
 ## local
+from mandelbulb import material_types
 from mandelbulb.mandelbulb_scene import MandelbulbScene
 from mandelbulb.material_types import Material
 
@@ -29,6 +30,15 @@ NUM_PASSES: int = 16
 ##
 ## === COMMAND
 ##
+
+
+def get_material_name(
+    material: Material,
+) -> str:
+    for material_name, named_material in material_types.MATERIALS.items():
+        if material == named_material:
+            return material_name
+    raise ValueError("`material` must be one of the ready-made materials, since its name is part of the folder name.")
 
 
 def render_and_save_frame(
@@ -64,9 +74,10 @@ def render_orbit(
     """
     Save frames spread evenly over one orbit, in a folder inside the current one.
 
-    The folder is named after the number of frames, so that two orbits never mix; the same number again replaces them.
+    The folder is named after the material and the number of frames, so that two orbits never mix; the same two again replace the frames.
     """
-    output_dir = Path.cwd() / f"mandelbulb_orbit-num_frames={num_frames}"
+    material_name = get_material_name(material)
+    output_dir = Path.cwd() / f"mandelbulb_orbit-material={material_name}-num_frames={num_frames}"
     manage_log.log_task(f"rendering {num_frames} frames around the Mandelbulb, in {output_dir}")
     scene = MandelbulbScene(material=material)
     for frame_index in range(num_frames):
