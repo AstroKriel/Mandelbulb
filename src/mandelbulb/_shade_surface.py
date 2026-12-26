@@ -172,7 +172,8 @@ def _shade_point(
     ## a surface that faces away from the light only gets the ambient part
     if cos_light_angle <= 0.0:
         return brightness
-    cos_mirror_angle = max(vector_operators.compute_dot(vector_operators.mirror_direction(ray_direction, normal), light_direction), 0.0)
+    mirrored_direction = vector_operators.mirror_direction(ray_direction, normal)
+    cos_mirror_angle = max(vector_operators.compute_dot(mirrored_direction, light_direction), 0.0)
     direct_brightness = (
         lighting_params.diffuse * cos_light_angle +
         material_params.specular * cos_mirror_angle**material_params.shininess
