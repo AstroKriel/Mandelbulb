@@ -111,11 +111,24 @@ class TestRenderOrbit(unittest.TestCase):
             run_tool("--dry-run", "render-orbit", "--num-frames", "3")
             self.assertEqual(list(Path(temporary_dir).iterdir()), [])
             run_tool("render-orbit", "--num-frames", "3")
-            output_dir = Path(temporary_dir) / "mandelbulb_orbit-num_frames=3"
+            output_dir = Path(temporary_dir) / "mandelbulb_orbit-material=gold-num_frames=3"
             self.assertEqual(
                 sorted(_file_path.name for _file_path in output_dir.iterdir()),
                 ["mandelbulb_0000.png", "mandelbulb_0001.png", "mandelbulb_0002.png"],
             )
+
+    def test_each_material_gets_its_own_folder(
+        self,
+    ) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temporary_dir,
+            contextlib.chdir(temporary_dir),
+            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
+        ):
+            for material_name in material_types.MATERIALS:
+                run_tool("render-orbit", "--material", material_name, "--num-frames", "1")
+            num_folders = len(list(Path(temporary_dir).iterdir()))
+            self.assertEqual(num_folders, len(material_types.MATERIALS))
 
     def test_number_of_frames_must_be_positive(
         self,
