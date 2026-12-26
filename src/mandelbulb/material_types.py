@@ -83,6 +83,12 @@ class Material:
 
     - `metalness`:
         How strongly the surface tints its highlights and reflections, from 0 (like glazed ceramic) to 1 (like metal).
+
+    - `film_thickness`:
+        The thickness of a clear film on the surface, in nanometres; its colours shift with the viewing angle, and more often for a thicker film. `0` means no film.
+
+    - `glow_color`:
+        The light that the surface gives off by itself, strongest in the crevices between bulbs. May be brighter than 1, which turns red into orange and yellow where the glow is strongest.
     """
 
     palette: Palette = WHITE
@@ -90,6 +96,8 @@ class Material:
     specular: float = 0.4
     reflection: float = 0.3
     metalness: float = 0.0
+    film_thickness: float = 0.0
+    glow_color: Vector = (0.0, 0.0, 0.0)
 
     def __post_init__(
         self,
@@ -101,6 +109,10 @@ class Material:
         ):
             if not 0.0 <= value <= 1.0:
                 raise ValueError(f"`{param_name}` must be between 0 and 1; got {value}.")
+        if not self.film_thickness >= 0.0:
+            raise ValueError(f"`film_thickness` must not be negative; got {self.film_thickness}.")
+        if not min(self.glow_color) >= 0.0:
+            raise ValueError(f"`glow_color` must not be negative; got {self.glow_color}.")
 
     @property
     def reflection_exponent(
@@ -158,11 +170,100 @@ CORAL: Material = Material(
     specular=0.4,
     reflection=0.25,
 )
+COPPER: Material = Material(
+    palette=Palette(
+        base_color=(0.95, 0.60, 0.45),
+        meridian_color=(0.85, 0.45, 0.30),
+        equator_color=(1.0, 0.78, 0.62),
+        center_color=(0.40, 0.17, 0.11),
+    ),
+    glossiness=0.8,
+    specular=2.0,
+    reflection=0.35,
+    metalness=1.0,
+)
+SILVER: Material = Material(
+    palette=Palette(
+        base_color=(0.93, 0.93, 0.95),
+        meridian_color=(0.78, 0.80, 0.85),
+        equator_color=(1.0, 0.99, 0.96),
+        center_color=(0.42, 0.44, 0.50),
+    ),
+    glossiness=0.85,
+    specular=2.0,
+    reflection=0.35,
+    metalness=1.0,
+)
+PORCELAIN: Material = Material(
+    palette=Palette(
+        base_color=(0.98, 0.97, 0.94),
+        meridian_color=(0.96, 0.95, 0.93),
+        equator_color=(1.0, 0.99, 0.97),
+        center_color=(0.80, 0.85, 0.94),
+    ),
+    glossiness=0.95,
+    specular=0.5,
+    reflection=0.15,
+)
+OBSIDIAN: Material = Material(
+    palette=Palette(
+        base_color=(0.06, 0.06, 0.07),
+        meridian_color=(0.05, 0.05, 0.06),
+        equator_color=(0.10, 0.08, 0.11),
+        center_color=(0.02, 0.02, 0.03),
+    ),
+    glossiness=0.85,
+    specular=1.5,
+    reflection=0.5,
+)
+LAVA: Material = Material(
+    palette=Palette(
+        base_color=(0.20, 0.16, 0.15),
+        meridian_color=(0.16, 0.13, 0.12),
+        equator_color=(0.24, 0.20, 0.18),
+        center_color=(0.12, 0.09, 0.08),
+    ),
+    glossiness=0.4,
+    specular=0.2,
+    reflection=0.0,
+    glow_color=(5.0, 1.2, 0.15),
+)
+SOAP_FILM: Material = Material(
+    palette=Palette(
+        base_color=(0.95, 0.95, 0.95),
+        meridian_color=(0.95, 0.95, 0.95),
+        equator_color=(0.95, 0.95, 0.95),
+        center_color=(0.95, 0.95, 0.95),
+    ),
+    glossiness=0.95,
+    specular=0.6,
+    reflection=0.3,
+    film_thickness=700.0,
+)
+BEETLE_SHELL: Material = Material(
+    palette=Palette(
+        base_color=(0.75, 0.75, 0.75),
+        meridian_color=(0.70, 0.70, 0.70),
+        equator_color=(0.85, 0.85, 0.85),
+        center_color=(0.35, 0.35, 0.35),
+    ),
+    glossiness=0.85,
+    specular=1.5,
+    reflection=0.3,
+    film_thickness=310.0,
+)
 
 MATERIALS: dict[str, Material] = {
     "plain": PLAIN,
     "gold": GOLD,
     "coral": CORAL,
+    "copper": COPPER,
+    "silver": SILVER,
+    "porcelain": PORCELAIN,
+    "obsidian": OBSIDIAN,
+    "lava": LAVA,
+    "soap_film": SOAP_FILM,
+    "beetle_shell": BEETLE_SHELL,
 }
 
 ## } MODULE

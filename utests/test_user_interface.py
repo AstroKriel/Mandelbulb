@@ -92,7 +92,10 @@ class TestMaterialArgument(unittest.TestCase):
         self,
     ) -> None:
         output = run_tool("render-orbit", "--material", "glod")
-        self.assertIn("material must be one of plain, gold, coral; got `glod`.", output)
+        self.assertIn(
+            f"material must be one of {', '.join(material_types.MATERIALS)}; got `glod`.",
+            output,
+        )
 
 
 class TestRenderOrbit(unittest.TestCase):

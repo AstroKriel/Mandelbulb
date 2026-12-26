@@ -145,6 +145,43 @@ class TestMandelbulbScene(unittest.TestCase):
             numpy.testing.assert_allclose(matte_color[1:], 0.0)
             numpy.testing.assert_allclose(highlight[1:], (1.0 - metalness) * highlight[0])
 
+    def test_glow_needs_no_light_source(
+        self,
+    ) -> None:
+        glow_color = (2.0, 1.0, 0.5)
+        ray_colors = compute_colors_across(
+            mandelbulb_scene.MandelbulbScene(
+                material=Material(
+                    specular=0.0,
+                    glow_color=glow_color,
+                ),
+                lighting=Lighting(
+                    ambient=0.0,
+                    diffuse=0.0,
+                    max_reflections=0,
+                ),
+            ),
+        )
+        self.assertGreater(float(numpy.max(ray_colors)), 0.5)
+        ## every point glows in the same colour, only more or less strongly
+        numpy.testing.assert_allclose(ray_colors[:, 1], 0.5 * ray_colors[:, 0])
+        numpy.testing.assert_allclose(ray_colors[:, 2], 0.25 * ray_colors[:, 0])
+
+    def test_film_only_takes_colours_away(
+        self,
+    ) -> None:
+        bare_colors, film_colors = (
+            compute_colors_across(
+                mandelbulb_scene.MandelbulbScene(
+                    material=Material(film_thickness=film_thickness),
+                    lighting=Lighting(max_reflections=0),
+                ),
+            ) for film_thickness in (0.0, 400.0)
+        )
+        self.assertTrue(numpy.all(film_colors <= bare_colors))
+        ## white light comes back coloured
+        self.assertGreater(float(numpy.max(numpy.ptp(film_colors, axis=1))), 0.1)
+
     def test_only_full_gloss_is_free_of_noise(
         self,
     ) -> None:
