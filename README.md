@@ -5,8 +5,10 @@ This project renders the Mandelbulb fractal by marching rays through its distanc
 The camera, the window, and saving pictures come from [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). What lives here is the fractal: how far away it is, and how light falls on it.
 
 <p align="center">
-  <img src="./gallery/mandelbulb_window.png" width="80%">
+  <img src="./gallery/materials.png" width="100%">
 </p>
+
+The same view in the three ready-made materials: plain, gold, and coral.
 
 The pictures below were made with the first version of this project.
 
@@ -29,10 +31,27 @@ Open the window; drag to rotate, scroll to zoom, and press escape to stop:
 uv run scripts/view_mandelbulb.py
 ```
 
+<p align="center">
+  <img src="./gallery/mandelbulb_window.png" width="60%">
+</p>
+
 Save pictures from all the way around, in `gallery/orbit/`:
 
 ```bash
 uv run scripts/render_orbit.py
+```
+
+Both scripts take the name of a material, and use gold without one:
+
+```bash
+uv run scripts/view_mandelbulb.py coral
+```
+
+To make your own, start from a ready-made one in `material_types.py`:
+
+```python
+material = dataclasses.replace(material_types.GOLD, reflection=0.5)
+scene = mandelbulb_scene.MandelbulbScene(material=material)
 ```
 
 Run the unit tests:
@@ -46,6 +65,7 @@ uv run pytest
 - `estimate_distances.py` says how far any point is from the fractal.
 - A ray steps forward by that distance, over and over, until it is almost touching.
 - The surface faces the way that the distance grows fastest.
+- A point is coloured by where the fractal's own map takes it: how close its path comes to the centre, the equator, and the meridians (an orbit trap).
 - Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
 
 ## Project layout
@@ -61,6 +81,8 @@ uv run pytest
 │       ├── estimate_distances.py  # distance to the fractal
 │       ├── light_types.py  # where the light comes from, and how it behaves
 │       ├── material_types.py  # what the surface is made of
+│       ├── trace_orbits.py  # where the map takes a point, which picks its colour
+│       ├── vector_operators.py  # dot products, mirrored directions, and blends
 │       ├── _shade_surface.py  # the compiled loops that find and light the surface
 │       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
 └── utests/  # unit tests
