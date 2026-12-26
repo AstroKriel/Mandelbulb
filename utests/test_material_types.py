@@ -37,6 +37,14 @@ class TestMaterial(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, f"`{param_name}`"):
                     dataclasses.replace(material_types.PLAIN, **{param_name: value})
 
+    def test_film_and_glow_must_not_be_negative(
+        self,
+    ) -> None:
+        with self.assertRaisesRegex(ValueError, "`film_thickness`"):
+            material_types.Material(film_thickness=-1.0)
+        with self.assertRaisesRegex(ValueError, "`glow_color`"):
+            material_types.Material(glow_color=(1.0, -0.1, 0.0))
+
     def test_full_gloss_is_a_mirror_with_a_highlight(
         self,
     ) -> None:

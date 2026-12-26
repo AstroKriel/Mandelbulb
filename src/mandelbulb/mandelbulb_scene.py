@@ -80,6 +80,7 @@ class MandelbulbScene:
         )
         light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
         palette = self.material.palette
+        glow_red, glow_green, glow_blue = self.material.glow_color
         return _shade_surface.compute_ray_colors(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
@@ -103,6 +104,10 @@ class MandelbulbScene:
                 highlight_brightness=self.material.highlight_brightness,
                 reflection=self.material.reflection,
                 metalness=self.material.metalness,
+                film_thickness=self.material.film_thickness,
+                glow_red=glow_red,
+                glow_green=glow_green,
+                glow_blue=glow_blue,
             ),
             palette_colors=numpy.array(
                 [

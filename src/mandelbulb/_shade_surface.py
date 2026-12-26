@@ -13,7 +13,12 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from mandelbulb import sample_reflections, trace_orbits, vector_operators
+from mandelbulb import (
+    compute_film_colors,
+    sample_reflections,
+    trace_orbits,
+    vector_operators,
+)
 from mandelbulb.estimate_distances import estimate_distance
 from mandelbulb.vector_operators import Vector
 
@@ -27,6 +32,8 @@ NUM_OCCLUSION_SAMPLES: int = 5
 MAX_OCCLUSION_DISTANCE: float = 1.0
 ## a mirrored ray starts inside the bounding ball, so it has left the ball after one diameter
 MAX_BOUNCE_DISTANCE: float = 4.0
+## larger values keep the glow to the points whose path comes closest to the centre, which lie in the crevices
+GLOW_EXPONENT: float = 3.0
 
 ##
 ## === DATA TYPES
@@ -54,6 +61,10 @@ class MaterialParams(NamedTuple):
     highlight_brightness: float
     reflection: float
     metalness: float
+    film_thickness: float
+    glow_red: float
+    glow_green: float
+    glow_blue: float
 
 
 ##
@@ -105,16 +116,12 @@ def _estimate_normal(
 
 
 @numba.njit(error_model="numpy")
-def _compute_surface_color(
-    point: Vector,
-    power: float,
+def _blend_palette(
+    orbit_closeness: Vector,
     palette_colors: NDArray[numpy.float64],
 ) -> Vector:
-    """Blend the palette by where the map takes the point."""
-    center_closeness, equator_closeness, meridian_closeness = trace_orbits.compute_orbit_closeness(
-        point,
-        power,
-    )
+    """Blend the palette by where the map takes a point; see `trace_orbits.compute_orbit_closeness`."""
+    center_closeness, equator_closeness, meridian_closeness = orbit_closeness
     color = (palette_colors[0, 0], palette_colors[0, 1], palette_colors[0, 2])
     for color_index, closeness in (
         (1, meridian_closeness),
@@ -262,12 +269,21 @@ def _compute_ray_color(
         mirrored_fraction = material_params.reflection
         if bounce_index == lighting_params.max_reflections:
             mirrored_fraction = 0.0
-        surface_color = _compute_surface_color(point, power, palette_colors)
+        orbit_closeness = trace_orbits.compute_orbit_closeness(point, power)
+        surface_color = _blend_palette(orbit_closeness, palette_colors)
         mirror_color = vector_operators.blend_vectors(
             (1.0, 1.0, 1.0),
             surface_color,
             material_params.metalness,
         )
+        if material_params.film_thickness > 0.0:
+            cos_view_angle = min(abs(vector_operators.compute_dot(ray_direction, normal)), 1.0)
+            film_color = compute_film_colors.compute_film_color(
+                cos_view_angle,
+                material_params.film_thickness,
+            )
+            surface_color = vector_operators.multiply_vectors(surface_color, film_color)
+            mirror_color = vector_operators.multiply_vectors(mirror_color, film_color)
         point_color = _shade_point(
             point,
             ray_direction,
@@ -278,6 +294,12 @@ def _compute_ray_color(
             material_params,
             surface_color,
             mirror_color,
+        )
+        ## a glow needs no light source, so shadows leave it alone
+        point_color = vector_operators.move_point(
+            point_color,
+            (material_params.glow_red, material_params.glow_green, material_params.glow_blue),
+            orbit_closeness[0]**GLOW_EXPONENT,
         )
         fog_transmittance = numpy.exp(-lighting_params.fog_density * distance)
         ray_color = vector_operators.move_point(
