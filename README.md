@@ -1,6 +1,14 @@
 # Mandelbulb Ray Marcher
 
-This codebase renders the Mandelbulb fractal using ray-marching and signed distance fields, with support for taking into account lighting, reflection, and shadow effects.
+This project renders the Mandelbulb fractal by marching rays through its distance field, with shadows and reflections. You can drag it around in a window.
+
+The camera, the window, and saving pictures come from [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). What lives here is the fractal: how far away it is, and how light falls on it.
+
+<p align="center">
+  <img src="./gallery/mandelbulb_window.png" width="80%">
+</p>
+
+The pictures below were made with the first version of this project.
 
 <p align="center">
   <img src="./gallery/mandelbulb_animated.gif" width="80%">
@@ -9,17 +17,52 @@ This codebase renders the Mandelbulb fractal using ray-marching and signed dista
   <img src="./gallery/mandelbulb_frame_br.png" width="49%">
 </p>
 
-## How It Works
+## Getting set up
 
-A few concepts come together in this project:
+```bash
+uv sync
+```
 
-- A camera view is simulated with a field-of-view and position.
-- Lighting includes ambient, diffuse, and specular effects, with soft shadows, fog, and reflections.
-- Rays march from the camera through the scene, guided by a distance estimator until they hit the fractal surface.
+Open the window; drag to rotate, scroll to zoom, and press escape to stop:
 
-## Gallery
+```bash
+uv run scripts/view_mandelbulb.py
+```
 
-Look in the `gallery/` folder for high-resolution renders and animations.
+Save pictures from all the way around, in `gallery/orbit/`:
+
+```bash
+uv run scripts/render_orbit.py
+```
+
+Run the unit tests:
+
+```bash
+uv run pytest
+```
+
+## How it works
+
+- `estimate_distances.py` says how far any point is from the fractal.
+- A ray steps forward by that distance, over and over, until it is almost touching.
+- The surface faces the way that the distance grows fastest.
+- Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
+
+## Project layout
+
+```text
+<project>/
+├── gallery/  # pictures
+├── scripts/
+│   ├── render_orbit.py  # saves pictures from all the way around
+│   └── view_mandelbulb.py  # opens the window
+├── src/
+│   └── mandelbulb/
+│       ├── estimate_distances.py  # distance to the fractal
+│       ├── _shade_surface.py  # the compiled loops that find and light the surface
+│       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
+└── utests/  # unit tests
+```
 
 ## License
 
