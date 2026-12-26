@@ -30,19 +30,24 @@ Vector: TypeAlias = tuple[float, float, float]
 
 
 class LightingParams(NamedTuple):
-    """Where the lamp is, and the other fields of `mandelbulb_scene.Lighting`, in a form that compiled loops can read; numba cannot pass a tuple inside a tuple to a parallel loop."""
+    """Where the light source is, and the fields of `light_types.Lighting`, in a form that compiled loops can read; numba cannot pass a tuple inside a tuple to a parallel loop."""
 
     light_x: float
     light_y: float
     light_z: float
     ambient: float
     diffuse: float
-    specular: float
-    shininess: float
     shadow_sharpness: float
     fog_density: float
-    reflection: float
     max_reflections: int
+
+
+class MaterialParams(NamedTuple):
+    """The fields of `material_types.Material`, in a form that compiled loops can read."""
+
+    specular: float
+    shininess: float
+    reflection: float
 
 
 ##
@@ -181,6 +186,7 @@ def _shade_point(
     power: float,
     offset: float,
     lighting_params: LightingParams,
+    material_params: MaterialParams,
 ) -> float:
     """Compute how bright a point on the surface looks: ambient, diffuse, and specular light (the Phong model)."""
     light_position = (lighting_params.light_x, lighting_params.light_y, lighting_params.light_z)
@@ -200,7 +206,7 @@ def _shade_point(
     cos_mirror_angle = max(_compute_dot(_mirror_direction(ray_direction, normal), light_direction), 0.0)
     direct_brightness = (
         lighting_params.diffuse * cos_light_angle +
-        lighting_params.specular * cos_mirror_angle**lighting_params.shininess
+        material_params.specular * cos_mirror_angle**material_params.shininess
     )
     visible_fraction = _compute_shadow(
         point,
@@ -227,6 +233,7 @@ def _compute_ray_brightness(
     power: float,
     hit_tolerance: float,
     lighting_params: LightingParams,
+    material_params: MaterialParams,
 ) -> float:
     """Follow one ray to the surface and through its reflections; a ray that hits nothing is black."""
     ray_brightness = 0.0
@@ -246,7 +253,7 @@ def _compute_ray_brightness(
         point = _move_point(ray_origin, ray_direction, distance)
         normal = _estimate_normal(point, power, offset)
         ray_weight *= numpy.exp(-lighting_params.fog_density * distance)
-        mirrored_fraction = lighting_params.reflection
+        mirrored_fraction = material_params.reflection
         if bounce_index == lighting_params.max_reflections:
             mirrored_fraction = 0.0
         surface_brightness = _shade_point(
@@ -256,6 +263,7 @@ def _compute_ray_brightness(
             power,
             offset,
             lighting_params,
+            material_params,
         )
         ray_brightness += ray_weight * (1.0 - mirrored_fraction) * surface_brightness
         ray_weight *= mirrored_fraction
@@ -281,6 +289,7 @@ def compute_brightnesses(
     power: float,
     hit_tolerance: float,
     lighting_params: LightingParams,
+    material_params: MaterialParams,
 ) -> NDArray[numpy.float64]:
     """Compute the brightness seen along each ray; rays run in parallel."""
     num_rays = ray_directions.shape[0]
@@ -294,6 +303,7 @@ def compute_brightnesses(
             power,
             hit_tolerance,
             lighting_params,
+            material_params,
         )
     return brightnesses
 

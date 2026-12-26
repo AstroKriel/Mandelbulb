@@ -59,6 +59,8 @@ uv run pytest
 ├── src/
 │   └── mandelbulb/
 │       ├── estimate_distances.py  # distance to the fractal
+│       ├── light_types.py  # where the light comes from, and how it behaves
+│       ├── material_types.py  # what the surface is made of
 │       ├── _shade_surface.py  # the compiled loops that find and light the surface
 │       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
 └── utests/  # unit tests
