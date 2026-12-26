@@ -51,4 +51,18 @@ def mirror_direction(
     return move_point(direction, normal, -2.0 * compute_dot(direction, normal))
 
 
+@numba.njit(error_model="numpy")
+def blend_vectors(
+    vector_a: Vector,
+    vector_b: Vector,
+    weight: float,
+) -> Vector:
+    """Move from the first vector, at weight 0, to the second, at weight 1."""
+    return (
+        vector_a[0] + weight * (vector_b[0] - vector_a[0]),
+        vector_a[1] + weight * (vector_b[1] - vector_a[1]),
+        vector_a[2] + weight * (vector_b[2] - vector_a[2]),
+    )
+
+
 ## } MODULE
