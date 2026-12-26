@@ -170,7 +170,8 @@ def _compute_openness(
         sample_point = vector_operators.move_point(point, normal, height)
         gap = estimate_distance(sample_point[0], sample_point[1], sample_point[2], power)
         total_occlusion += (height - min(gap, height)) / height
-    return 1.0 - total_occlusion / NUM_OCCLUSION_SAMPLES
+    ## gaps inside the fractal are negative, which could block more than all of the light
+    return max(1.0 - total_occlusion / NUM_OCCLUSION_SAMPLES, 0.0)
 
 
 @numba.njit(error_model="numpy")
