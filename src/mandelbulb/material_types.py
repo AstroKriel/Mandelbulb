@@ -172,10 +172,10 @@ CORAL: Material = Material(
 )
 COPPER: Material = Material(
     palette=Palette(
-        base_color=(0.95, 0.60, 0.45),
-        meridian_color=(0.85, 0.45, 0.30),
-        equator_color=(1.0, 0.78, 0.62),
-        center_color=(0.40, 0.17, 0.11),
+        base_color=(1.0, 0.56, 0.36),
+        meridian_color=(0.94, 0.42, 0.24),
+        equator_color=(1.0, 0.74, 0.54),
+        center_color=(0.50, 0.18, 0.10),
     ),
     glossiness=0.8,
     specular=2.0,
