@@ -80,7 +80,7 @@ COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
             cmds=[
                 manage_cli.Command(
                     name="view-scene",
-                    description="open a window; drag to rotate, scroll to zoom, and press escape to stop",
+                    description="open a window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
                     fn=view_scene.view_scene,
                     args=[_MATERIAL_ARG],
                 ),
