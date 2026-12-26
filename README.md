@@ -37,13 +37,13 @@ uv run mandelbulb --help
 
 | Command | What it does |
 |---|---|
-| `mandelbulb view-scene [material]` | opens the window; drag to rotate, scroll to zoom, and press escape to stop |
-| `mandelbulb save-orbit [material]` | saves pictures from all the way around, in `./mandelbulb_orbit/` |
+| `mandelbulb view-scene [--material NAME]` | opens the window; drag to rotate, scroll to zoom, and press escape to stop |
+| `mandelbulb render-orbit [--material NAME] [--num-frames N]` | saves frames from all the way around (8 unless you say otherwise), in a folder inside the current one |
 
 The material is `plain`, `gold`, or `coral`, and is gold if you leave it out:
 
 ```bash
-uv run mandelbulb view-scene coral
+uv run mandelbulb view-scene --material coral
 ```
 
 <p align="center">
@@ -56,7 +56,7 @@ To run `mandelbulb` from any folder, without `uv run`, install it as a tool:
 uv tool install .
 ```
 
-Everything else is set in the code. To make your own material, add it to `MATERIALS` in `material_types.py`, and it shows up in the help:
+Everything else is set in the code, such as the resolution, which is a constant at the top of each file in `commands/`. To make your own material, add it to `MATERIALS` in `material_types.py`, and it shows up in the help:
 
 ```python
 SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
