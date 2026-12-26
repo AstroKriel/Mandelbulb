@@ -16,6 +16,7 @@ from hlidskjalf.scene_types import Ball, FloatArray
 
 ## local
 from mandelbulb import (
+    _follow_rays,
     _shade_surface,
     estimate_distances,
     shine_surroundings,
@@ -90,7 +91,7 @@ class MandelbulbScene:
         light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
         palette = self.material.palette
         glow_red, glow_green, glow_blue = self.material.glow_color
-        return _shade_surface.compute_ray_colors(
+        return _follow_rays.compute_ray_colors(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
             enter_distances=enter_distances,
