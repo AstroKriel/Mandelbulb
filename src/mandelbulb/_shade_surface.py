@@ -16,6 +16,7 @@ from numpy.typing import NDArray
 from mandelbulb import (
     compute_film_colors,
     sample_reflections,
+    shine_surroundings,
     trace_orbits,
     vector_operators,
 )
@@ -248,8 +249,10 @@ def _compute_ray_color(
     lighting_params: LightingParams,
     material_params: MaterialParams,
     palette_colors: NDArray[numpy.float64],
+    sky_colors: NDArray[numpy.float64],
+    bright_areas_table: NDArray[numpy.float64],
 ) -> Vector:
-    """Follow one ray to the surface and through its reflections; a ray that hits nothing is black. Metals tint what they mirror."""
+    """Follow one ray to the surface and through its reflections; a ray that hits nothing at first is black. Metals tint what they mirror."""
     ray_color = (0.0, 0.0, 0.0)
     ray_weight = (1.0, 1.0, 1.0)
     for bounce_index in range(lighting_params.max_reflections + 1):
@@ -262,6 +265,18 @@ def _compute_ray_color(
             hit_tolerance,
         )
         if distance < 0.0:
+            ## the viewer looks at a black background, so only mirrored rays see the surroundings
+            if bounce_index > 0:
+                surroundings_color = shine_surroundings.compute_surroundings_color(
+                    ray_direction,
+                    sky_colors,
+                    bright_areas_table,
+                )
+                ray_color = vector_operators.move_point(
+                    ray_color,
+                    vector_operators.multiply_vectors(ray_weight, surroundings_color),
+                    1.0,
+                )
             break
         offset = hit_tolerance * distance
         point = vector_operators.move_point(ray_origin, ray_direction, distance)
@@ -340,6 +355,8 @@ def compute_ray_colors(
     lighting_params: LightingParams,
     material_params: MaterialParams,
     palette_colors: NDArray[numpy.float64],
+    sky_colors: NDArray[numpy.float64],
+    bright_areas_table: NDArray[numpy.float64],
     ray_seeds: NDArray[numpy.int64],
 ) -> NDArray[numpy.float64]:
     """
@@ -349,6 +366,9 @@ def compute_ray_colors(
     ---
     - `palette_colors`:
         Shape (4, 3); the fields of `material_types.Palette`, in order.
+
+    - `sky_colors`, `bright_areas_table`:
+        From the functions of the same names in `shine_surroundings`.
 
     - `ray_seeds`:
         One for each ray, so that the random tilts do not depend on which thread follows it.
@@ -367,6 +387,8 @@ def compute_ray_colors(
             lighting_params,
             material_params,
             palette_colors,
+            sky_colors,
+            bright_areas_table,
         )
         for channel_index in range(3):
             ray_colors[ray_index, channel_index] = ray_color[channel_index]

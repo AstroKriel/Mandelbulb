@@ -17,7 +17,12 @@ from hlidskjalf.scene_types import FloatArray, OrbitCamera
 
 ## local
 from mandelbulb import mandelbulb_scene
-from mandelbulb.light_types import Lighting, LightSource
+from mandelbulb.light_types import (
+    EMPTY_SPACE,
+    Lighting,
+    LightSource,
+    Surroundings,
+)
 from mandelbulb.material_types import Material, Palette
 
 ##
@@ -195,6 +200,22 @@ class TestMandelbulbScene(unittest.TestCase):
             first_picture, second_picture = (compute_colors_across(scene) for _ in range(2))
             pictures_differ = not numpy.array_equal(first_picture, second_picture)
             self.assertEqual(pictures_differ, is_noisy)
+
+    def test_surroundings_are_seen_only_in_reflections(
+        self,
+    ) -> None:
+        empty_colors, surrounded_colors = (
+            compute_colors_across(
+                mandelbulb_scene.MandelbulbScene(
+                    material=Material(glossiness=1.0),
+                    surroundings=surroundings,
+                ),
+            ) for surroundings in (EMPTY_SPACE, Surroundings())
+        )
+        self.assertTrue(numpy.all(surrounded_colors >= empty_colors))
+        self.assertGreater(float(numpy.max(surrounded_colors - empty_colors)), 0.1)
+        ## the corner of the picture misses the fractal
+        numpy.testing.assert_array_equal(surrounded_colors[0], numpy.zeros(3))
 
     def test_light_is_never_negative(
         self,

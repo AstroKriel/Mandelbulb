@@ -15,8 +15,16 @@ from hlidskjalf import compute_intersections
 from hlidskjalf.scene_types import Ball, FloatArray
 
 ## local
-from mandelbulb import _shade_surface, estimate_distances
-from mandelbulb.light_types import Lighting, LightSource
+from mandelbulb import (
+    _shade_surface,
+    estimate_distances,
+    shine_surroundings,
+)
+from mandelbulb.light_types import (
+    Lighting,
+    LightSource,
+    Surroundings,
+)
 from mandelbulb.material_types import Material
 
 ##
@@ -55,6 +63,7 @@ class MandelbulbScene:
     material: Material = Material()
     light_source: LightSource = LightSource()
     lighting: Lighting = Lighting()
+    surroundings: Surroundings = Surroundings()
     hit_tolerance: float = 5e-4
     random_generator: numpy.random.Generator = field(default_factory=lambda: numpy.random.default_rng(0))
 
@@ -116,6 +125,11 @@ class MandelbulbScene:
                     palette.equator_color,
                     palette.center_color,
                 ],
+            ),
+            sky_colors=shine_surroundings.make_sky_colors(self.surroundings),
+            bright_areas_table=shine_surroundings.make_bright_areas_table(
+                self.surroundings,
+                viewer_position=ray_origin,
             ),
             ray_seeds=self.random_generator.integers(
                 low=0,
