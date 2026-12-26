@@ -29,33 +29,37 @@ The pictures below were made with the first version of this project.
 uv sync
 ```
 
-Open the window; drag to rotate, scroll to zoom, and press escape to stop:
+Then run the tool from this folder. `--help` lists the commands, and `<command> --help` lists what a command takes:
 
 ```bash
-uv run scripts/view_mandelbulb.py
+uv run mandelbulb --help
+```
+
+| Command | What it does |
+|---|---|
+| `mandelbulb view-scene [material]` | opens the window; drag to rotate, scroll to zoom, and press escape to stop |
+| `mandelbulb save-orbit [material]` | saves pictures from all the way around, in `./mandelbulb_orbit/` |
+
+The material is `plain`, `gold`, or `coral`, and is gold if you leave it out:
+
+```bash
+uv run mandelbulb view-scene coral
 ```
 
 <p align="center">
   <img src="./gallery/mandelbulb_window.png" width="60%">
 </p>
 
-Save pictures from all the way around, in `gallery/orbit/`:
+To run `mandelbulb` from any folder, without `uv run`, install it as a tool:
 
 ```bash
-uv run scripts/render_orbit.py
+uv tool install .
 ```
 
-Both scripts take the name of a material, and use gold without one:
-
-```bash
-uv run scripts/view_mandelbulb.py coral
-```
-
-To make your own, start from a ready-made one in `material_types.py`:
+Everything else is set in the code. To make your own material, add it to `MATERIALS` in `material_types.py`, and it shows up in the help:
 
 ```python
-material = dataclasses.replace(material_types.GOLD, glossiness=0.4)
-scene = mandelbulb_scene.MandelbulbScene(material=material)
+SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
 ```
 
 Run the unit tests:
@@ -79,11 +83,10 @@ uv run pytest
 ```text
 <project>/
 ├── gallery/  # pictures
-├── scripts/
-│   ├── render_orbit.py  # saves pictures from all the way around
-│   └── view_mandelbulb.py  # opens the window
 ├── src/
 │   └── mandelbulb/
+│       ├── user_interface.py  # the commands and their arguments
+│       ├── commands/  # what each command does
 │       ├── estimate_distances.py  # distance to the fractal
 │       ├── light_types.py  # where the light comes from, and how it behaves
 │       ├── material_types.py  # what the surface is made of
