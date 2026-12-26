@@ -2,7 +2,7 @@
 """
 Save pictures of the Mandelbulb from all the way around it, to `gallery/orbit/`.
 
-Run it with `uv run scripts/render_orbit.py`.
+Run it with `uv run scripts/render_orbit.py`, or add the name of a material, such as `coral`.
 """
 
 ##
@@ -10,6 +10,7 @@ Run it with `uv run scripts/render_orbit.py`.
 ##
 
 ## stdlib
+import argparse
 import math
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from hlidskjalf.scene_types import OrbitCamera
 from huginn import manage_log
 
 ## local
-from mandelbulb import mandelbulb_scene
+from mandelbulb import mandelbulb_scene, material_types
 
 ##
 ## === GLOBAL PARAMS
@@ -35,9 +36,17 @@ OUTPUT_DIR: Path = Path(__file__).parent.parent / "gallery" / "orbit"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Save pictures of the Mandelbulb from all the way around it.")
+    parser.add_argument(
+        "material_name",
+        nargs="?",
+        choices=list(material_types.MATERIALS),
+        default="gold",
+    )
+    material_name: str = parser.parse_args().material_name
     manage_log.set_log_file_path(log_file_path=None)
     manage_log.log_task(f"rendering {NUM_FRAMES} pictures of the Mandelbulb")
-    scene = mandelbulb_scene.MandelbulbScene()
+    scene = mandelbulb_scene.MandelbulbScene(material=material_types.MATERIALS[material_name])
     for frame_index in range(NUM_FRAMES):
         camera = OrbitCamera(
             target=(0.0, 0.0, 0.0),
