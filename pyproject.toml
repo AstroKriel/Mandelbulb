@@ -14,7 +14,7 @@ dependencies = [
 
 ## personal libraries are pinned to a commit until their first tagged release
 [tool.uv.sources]
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "0650a94c4e3a98a854cb3c6f242b1cabd8ea708e" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "cd99ee2aad357047b2b473fb25dac59dacbe6e4c" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 [build-system]
