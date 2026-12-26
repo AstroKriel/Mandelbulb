@@ -13,7 +13,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from mandelbulb import trace_orbits, vector_operators
+from mandelbulb import sample_reflections, trace_orbits, vector_operators
 from mandelbulb.estimate_distances import estimate_distance
 from mandelbulb.vector_operators import Vector
 
@@ -47,11 +47,13 @@ class LightingParams(NamedTuple):
 
 
 class MaterialParams(NamedTuple):
-    """The fields of `material_types.Material` that are numbers, in a form that compiled loops can read."""
+    """The numbers that describe a `material_types.Material`, in a form that compiled loops can read."""
 
-    specular: float
-    shininess: float
+    reflection_exponent: float
+    highlight_exponent: float
+    highlight_brightness: float
     reflection: float
+    metalness: float
 
 
 ##
@@ -183,9 +185,10 @@ def _shade_point(
     offset: float,
     lighting_params: LightingParams,
     material_params: MaterialParams,
-    palette_colors: NDArray[numpy.float64],
+    surface_color: Vector,
+    mirror_color: Vector,
 ) -> Vector:
-    """Compute the colour of a point on the surface; it tints the ambient and diffuse light, but not the highlight (the Phong model)."""
+    """Compute how a point on the surface looks; `surface_color` tints the ambient and diffuse light, and `mirror_color` the highlight (the Phong model)."""
     light_position = (lighting_params.light_x, lighting_params.light_y, lighting_params.light_z)
     to_light = vector_operators.move_point(light_position, point, -1.0)
     light_distance = numpy.sqrt(
@@ -195,7 +198,6 @@ def _shade_point(
         ),
     )
     light_direction = vector_operators.move_point((0.0, 0.0, 0.0), to_light, 1.0 / light_distance)
-    surface_color = _compute_surface_color(point, power, palette_colors)
     tinted_brightness = lighting_params.ambient * _compute_openness(point, normal, power)
     cos_light_angle = vector_operators.compute_dot(normal, light_direction)
     ## a surface that faces away from the light only gets the ambient part
@@ -212,9 +214,12 @@ def _shade_point(
         10.0 * offset,
     )
     tinted_brightness += visible_fraction * lighting_params.diffuse * cos_light_angle
-    highlight = visible_fraction * material_params.specular * cos_mirror_angle**material_params.shininess
+    highlight = (
+        visible_fraction * material_params.highlight_brightness *
+        cos_mirror_angle**material_params.highlight_exponent
+    )
     return vector_operators.move_point(
-        (highlight, highlight, highlight),
+        vector_operators.move_point((0.0, 0.0, 0.0), mirror_color, highlight),
         surface_color,
         tinted_brightness,
     )
@@ -237,9 +242,9 @@ def _compute_ray_color(
     material_params: MaterialParams,
     palette_colors: NDArray[numpy.float64],
 ) -> Vector:
-    """Follow one ray to the surface and through its reflections; a ray that hits nothing is black."""
+    """Follow one ray to the surface and through its reflections; a ray that hits nothing is black. Metals tint what they mirror."""
     ray_color = (0.0, 0.0, 0.0)
-    ray_weight = 1.0
+    ray_weight = (1.0, 1.0, 1.0)
     for bounce_index in range(lighting_params.max_reflections + 1):
         distance = _find_surface(
             ray_origin,
@@ -254,10 +259,15 @@ def _compute_ray_color(
         offset = hit_tolerance * distance
         point = vector_operators.move_point(ray_origin, ray_direction, distance)
         normal = _estimate_normal(point, power, offset)
-        ray_weight *= numpy.exp(-lighting_params.fog_density * distance)
         mirrored_fraction = material_params.reflection
         if bounce_index == lighting_params.max_reflections:
             mirrored_fraction = 0.0
+        surface_color = _compute_surface_color(point, power, palette_colors)
+        mirror_color = vector_operators.blend_vectors(
+            (1.0, 1.0, 1.0),
+            surface_color,
+            material_params.metalness,
+        )
         point_color = _shade_point(
             point,
             ray_direction,
@@ -266,19 +276,29 @@ def _compute_ray_color(
             offset,
             lighting_params,
             material_params,
-            palette_colors,
+            surface_color,
+            mirror_color,
         )
+        fog_transmittance = numpy.exp(-lighting_params.fog_density * distance)
         ray_color = vector_operators.move_point(
             ray_color,
-            point_color,
-            ray_weight * (1.0 - mirrored_fraction),
+            vector_operators.multiply_vectors(ray_weight, point_color),
+            fog_transmittance * (1.0 - mirrored_fraction),
         )
-        ray_weight *= mirrored_fraction
-        if ray_weight == 0.0:
+        if mirrored_fraction == 0.0:
             break
+        ray_weight = vector_operators.move_point(
+            (0.0, 0.0, 0.0),
+            vector_operators.multiply_vectors(ray_weight, mirror_color),
+            fog_transmittance * mirrored_fraction,
+        )
         ## start the mirrored ray just off the surface, so that it does not hit where it left
         ray_origin = vector_operators.move_point(point, normal, 2.0 * offset)
-        ray_direction = vector_operators.mirror_direction(ray_direction, normal)
+        ray_direction = sample_reflections.sample_reflected_direction(
+            ray_direction,
+            normal,
+            material_params.reflection_exponent,
+        )
         enter_distance = 10.0 * offset
         exit_distance = MAX_BOUNCE_DISTANCE
     return ray_color
@@ -298,6 +318,7 @@ def compute_ray_colors(
     lighting_params: LightingParams,
     material_params: MaterialParams,
     palette_colors: NDArray[numpy.float64],
+    ray_seeds: NDArray[numpy.int64],
 ) -> NDArray[numpy.float64]:
     """
     Compute the colour seen along each ray; rays run in parallel, and the shape is (num_rays, 3).
@@ -306,10 +327,14 @@ def compute_ray_colors(
     ---
     - `palette_colors`:
         Shape (4, 3); the fields of `material_types.Palette`, in order.
+
+    - `ray_seeds`:
+        One for each ray, so that the random tilts do not depend on which thread follows it.
     """
     num_rays = ray_directions.shape[0]
     ray_colors = numpy.zeros((num_rays, 3))
     for ray_index in numba.prange(num_rays):
+        numpy.random.seed(ray_seeds[ray_index])
         ray_color = _compute_ray_color(
             (ray_origin[0], ray_origin[1], ray_origin[2]),
             (ray_directions[ray_index, 0], ray_directions[ray_index, 1], ray_directions[ray_index, 2]),

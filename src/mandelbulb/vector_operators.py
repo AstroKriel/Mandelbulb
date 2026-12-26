@@ -52,6 +52,15 @@ def mirror_direction(
 
 
 @numba.njit(error_model="numpy")
+def multiply_vectors(
+    vector_a: Vector,
+    vector_b: Vector,
+) -> Vector:
+    """Multiply component by component, as when a coloured surface tints light."""
+    return (vector_a[0] * vector_b[0], vector_a[1] * vector_b[1], vector_a[2] * vector_b[2])
+
+
+@numba.njit(error_model="numpy")
 def blend_vectors(
     vector_a: Vector,
     vector_b: Vector,
