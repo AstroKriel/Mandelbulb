@@ -76,6 +76,7 @@ uv run pytest
 - A point is coloured by where the fractal's own map takes it: how close its path comes to the centre, the equator, and the meridians (an orbit trap).
 - Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
 - Glossiness sets the size of the highlights and the blur of the reflections. The blur comes from tilting each mirrored ray at random, so a picture starts noisy, and clears up as more are averaged.
+- Mirrored rays that miss the fractal see its surroundings: a dim sky with two soft bright areas. The background itself stays black.
 - Metals tint what they mirror; other surfaces do not.
 - A thin film sends light back from both of its faces. The two parts add up for some colours and cancel for others, depending on the viewing angle.
 - Lava gives off its own light, most strongly where a point's path comes close to the centre, which is in the crevices.
@@ -90,13 +91,15 @@ uv run pytest
 │       ├── user_interface.py  # the commands and their arguments
 │       ├── commands/  # what each command does
 │       ├── estimate_distances.py  # distance to the fractal
-│       ├── light_types.py  # where the light comes from, and how it behaves
+│       ├── light_types.py  # where the light comes from, how it behaves, and the surroundings
 │       ├── material_types.py  # what the surface is made of
 │       ├── trace_orbits.py  # where the map takes a point, which picks its colour
 │       ├── compute_film_colors.py  # colours of a thin film, which shift with the viewing angle
 │       ├── sample_reflections.py  # mirrored rays, tilted at random on rough surfaces
+│       ├── shine_surroundings.py  # what mirrored rays see when they miss the fractal
 │       ├── vector_operators.py  # dot products, mirrored directions, and blends
 │       ├── _shade_surface.py  # the compiled loops that find and light the surface
+│       ├── _follow_rays.py  # the compiled loop that follows each ray through its reflections
 │       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
 └── utests/  # unit tests
 ```
