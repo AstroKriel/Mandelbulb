@@ -21,6 +21,13 @@ from huginn import manage_log
 from mandelbulb import mandelbulb_scene
 
 ##
+## === GLOBAL PARAMS
+##
+
+## averaging a few pictures smooths the jagged edges, once the mouse rests
+NUM_PASSES: int = 8
+
+##
 ## === PROGRAM MAIN
 ##
 
@@ -39,6 +46,7 @@ def main() -> None:
             num_pixels_x=800,
             num_pixels_z=600,
         ),
+        num_passes=NUM_PASSES,
         title="Mandelbulb",
     )
     viewer.run()
