@@ -14,6 +14,12 @@ The ready-made materials: gold, copper, silver, and porcelain; then obsidian, la
   <img src="./gallery/glossiness.png" width="100%">
 </p>
 
+The light source and the backdrop are both fixed in space, so moving around the Mandelbulb takes you from its lit side to its shadowed side. Here are silver and gold, a quarter turn apart:
+
+<p align="center">
+  <img src="./gallery/four_sides.png" width="100%">
+</p>
+
 The pictures below were made with the first version of this project.
 
 <p align="center">
@@ -37,7 +43,7 @@ uv run mandelbulb --help
 
 | Command | What it does |
 |---|---|
-| `mandelbulb view-scene [--material NAME]` | opens the window; drag to rotate, scroll to zoom, and press escape to stop |
+| `mandelbulb view-scene [--material NAME]` | opens the window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop |
 | `mandelbulb render-orbit [--material NAME] [--num-frames N]` | saves frames from all the way around (8 unless you say otherwise), in a folder inside the current one |
 
 The material is gold if you leave it out. The others are `plain`, `coral`, `copper`, `silver`, `porcelain`, `obsidian`, `lava`, `soap_film`, and `beetle_shell`:
@@ -62,6 +68,8 @@ Everything else is set in the code, such as the resolution, which is a constant 
 SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
 ```
 
+The backdrop is `DEFAULT_BACKDROP` in `mandelbulb_scene.py`. `hlidskjalf` describes what it can be.
+
 Run the unit tests:
 
 ```bash
@@ -75,6 +83,7 @@ uv run pytest
 - The surface faces the way that the distance grows fastest.
 - A point is coloured by where the fractal's own map takes it: how close its path comes to the centre, the equator, and the meridians (an orbit trap).
 - Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
+- A ray that hits nothing, or nothing more, takes its colour from the backdrop. So the backdrop is seen behind the fractal and in its reflections, but it does not light the surface; that is up to the light source and the ambient light.
 - Glossiness sets the size of the highlights and the blur of the reflections. The blur comes from tilting each mirrored ray at random, so a picture starts noisy, and clears up as more are averaged.
 - Metals tint what they mirror; other surfaces do not.
 - A thin film sends light back from both of its faces. The two parts add up for some colours and cancel for others, depending on the viewing angle.
@@ -96,7 +105,8 @@ uv run pytest
 │       ├── compute_film_colors.py  # colours of a thin film, which shift with the viewing angle
 │       ├── sample_reflections.py  # mirrored rays, tilted at random on rough surfaces
 │       ├── vector_operators.py  # dot products, mirrored directions, and blends
-│       ├── _shade_surface.py  # the compiled loops that find and light the surface
+│       ├── _follow_rays.py  # the compiled loop that follows each ray through its reflections
+│       ├── _shade_surface.py  # finding and lighting the surface
 │       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
 └── utests/  # unit tests
 ```
