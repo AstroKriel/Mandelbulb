@@ -489,6 +489,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "basedpyright" },
+    { name = "matplotlib" },
+    { name = "pillow" },
     { name = "pytest" },
 ]
 
@@ -503,6 +505,8 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright", specifier = ">=1.0" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "pytest", specifier = ">=9.0.2" },
 ]
 
