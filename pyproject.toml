@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [{ name = "Neco Kriel", email = "necokriel@gmail.com" }]
 requires-python = ">=3.11"
 dependencies = [
-  "hlidskjalf",
+  "hlidskjalf[interactive]",
   "huginn",
   "numba>=0.68.1",
   "numpy>=2.2",
@@ -17,7 +17,7 @@ mandelbulb = "mandelbulb.user_interface:main"
 
 ## personal libraries are pinned to a commit until their first tagged release
 [tool.uv.sources]
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "227d83455eaa7827c85a1f757200aaac58682041" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "51943e1ee33a5666cd37b0e77b6ba80bd530f596" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 [build-system]

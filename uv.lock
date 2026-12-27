@@ -279,12 +279,16 @@ wheels = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=227d83455eaa7827c85a1f757200aaac58682041#227d83455eaa7827c85a1f757200aaac58682041" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596#51943e1ee33a5666cd37b0e77b6ba80bd530f596" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.optional-dependencies]
+interactive = [
     { name = "pygame-ce" },
 ]
 
@@ -479,7 +483,7 @@ name = "mandelbulb"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "hlidskjalf" },
+    { name = "hlidskjalf", extra = ["interactive"] },
     { name = "huginn" },
     { name = "numba" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -496,7 +500,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=227d83455eaa7827c85a1f757200aaac58682041" },
+    { name = "hlidskjalf", extras = ["interactive"], git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
     { name = "numba", specifier = ">=0.68.1" },
     { name = "numpy", specifier = ">=2.2" },
