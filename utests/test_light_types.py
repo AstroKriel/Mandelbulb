@@ -5,11 +5,14 @@
 ##
 
 ## stdlib
-import math
 import unittest
 
 ## third-party
 import numpy
+
+## personal
+from hlidskjalf import create_camera_rays
+from hlidskjalf.scene_types import OrbitCamera
 
 ## local
 from mandelbulb import light_types
@@ -21,16 +24,29 @@ from mandelbulb import light_types
 
 class TestLightSource(unittest.TestCase):
 
-    def test_follows_viewer(
+    def test_angles_match_the_camera(
         self,
     ) -> None:
-        light_source = light_types.LightSource(
-            azimuth=0.5 * math.pi,
-            height=1.0,
-        )
-        ## a quarter turn anticlockwise from above takes +x to +y
-        light_position = light_source.compute_position(numpy.array([3.0, 0.0, 0.5]))
-        numpy.testing.assert_allclose(light_position, (0.0, 3.0, 1.5), atol=1e-12)
+        for azimuth, elevation in [(0.0, 0.0), (0.6, 0.3), (4.0, -1.2)]:
+            light_source = light_types.LightSource(
+                azimuth=azimuth,
+                elevation=elevation,
+                distance=2.5,
+            )
+            camera = OrbitCamera(
+                target=(0.0, 0.0, 0.0),
+                distance=2.5,
+                azimuth=azimuth,
+                elevation=elevation,
+                field_of_view=1.0,
+                num_pixels_x=1,
+                num_pixels_z=1,
+            )
+            numpy.testing.assert_allclose(
+                light_source.compute_position(),
+                create_camera_rays.compute_camera_position(camera),
+                atol=1e-12,
+            )
 
 
 ##

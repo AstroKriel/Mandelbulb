@@ -12,10 +12,11 @@ import numpy
 
 ## personal
 from hlidskjalf import compute_intersections
+from hlidskjalf.backdrop import Backdrop, BackdropNoise
 from hlidskjalf.scene_types import Ball, FloatArray
 
 ## local
-from mandelbulb import _shade_surface, estimate_distances
+from mandelbulb import _follow_rays, _shade_surface, estimate_distances
 from mandelbulb.light_types import Lighting, LightSource
 from mandelbulb.material_types import Material
 
@@ -28,6 +29,12 @@ BOUNDING_BALL: Ball = Ball(
     center=(0.0, 0.0, 0.0),
     radius=estimate_distances.ESCAPE_RADIUS,
 )
+## dim, so that the surface stands out; without the noise, it would look the same from every side
+DEFAULT_BACKDROP: Backdrop = Backdrop(
+    zenith_color=(0.55, 0.62, 0.74),
+    horizon_color=(0.06, 0.07, 0.10),
+    noise=BackdropNoise(),
+)
 
 ##
 ## === SCENE
@@ -37,7 +44,9 @@ BOUNDING_BALL: Ball = Ball(
 @dataclass(frozen=True)
 class MandelbulbScene:
     """
-    The Mandelbulb, lit by one light source, on a black background.
+    The Mandelbulb, lit by one light source, in front of a backdrop.
+
+    The backdrop is seen behind the surface and in its reflections, but does not light it: ambient light is set in `Lighting`.
 
     Fields
     ---
@@ -55,6 +64,7 @@ class MandelbulbScene:
     material: Material = Material()
     light_source: LightSource = LightSource()
     lighting: Lighting = Lighting()
+    backdrop: Backdrop = DEFAULT_BACKDROP
     hit_tolerance: float = 5e-4
     random_generator: numpy.random.Generator = field(default_factory=lambda: numpy.random.default_rng(0))
 
@@ -78,10 +88,10 @@ class MandelbulbScene:
             ray_directions=ray_directions,
             ball=BOUNDING_BALL,
         )
-        light_x, light_y, light_z = self.light_source.compute_position(ray_origin)
+        light_x, light_y, light_z = self.light_source.compute_position()
         palette = self.material.palette
         glow_red, glow_green, glow_blue = self.material.glow_color
-        return _shade_surface.compute_ray_colors(
+        return _follow_rays.compute_ray_colors(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
             enter_distances=enter_distances,
@@ -117,6 +127,7 @@ class MandelbulbScene:
                     palette.center_color,
                 ],
             ),
+            backdrop_params=self.backdrop.params,
             ray_seeds=self.random_generator.integers(
                 low=0,
                 high=2**32,
