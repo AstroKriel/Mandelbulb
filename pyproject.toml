@@ -33,6 +33,7 @@ packages = ["src/mandelbulb"]
 [dependency-groups]
 dev = [
   "basedpyright>=1.0",
+  "matplotlib>=3.11.2",
   "pillow>=13.0.0",
   "pytest>=9.0.2",
 ]
@@ -52,4 +53,5 @@ reportMissingTypeStubs = false  # third-party packages rarely ship stubs
 ## --- rules to suppress
 reportAny = "none"  # cascade from numpy reductions, which return Any
 reportUnusedCallResult = "none"  # tests call for the error that is raised, not the result
+reportUnknownMemberType = "none"  # cascade from untyped matplotlib members
 reportUnknownArgumentType = "none"  # cascade from `numpy.random.Generator.integers`
