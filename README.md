@@ -1,33 +1,44 @@
-# Mandelbulb Ray Marcher
+# Mandelbulb
 
-This project renders the Mandelbulb fractal by marching rays through its distance field, with shadows and reflections. You can drag it around in a window.
-
-The camera, the window, and saving pictures come from [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). What lives here is the fractal: how far away it is, and how light falls on it.
+The Mandelbulb is a 3D fractal: however far you zoom in, there is more to see. This project renders it by marching rays towards it, with shadows, reflections, and a choice of materials, and lets you drag it around in a window.
 
 <p align="center">
-  <img src="./gallery/materials.png" width="100%">
+  <img src="./gallery/orbit.gif" width="60%" alt="The Mandelbulb in gold, seen from all the way around">
 </p>
 
-The ready-made materials: gold, copper, silver, and porcelain; then obsidian, lava, soap film, and beetle shell. There is also a plain grey one, and coral. Below, gold from close by, with a glossiness of 0.3, 0.8, and 1.
+The light source and the backdrop are fixed in space, so going around takes you from the lit side to the shadowed side and back.
 
-<p align="center">
-  <img src="./gallery/glossiness.png" width="100%">
-</p>
+---
 
-The light source and the backdrop are both fixed in space, so moving around the Mandelbulb takes you from its lit side to its shadowed side. Here are silver and gold, a quarter turn apart:
+## Gallery
 
-<p align="center">
-  <img src="./gallery/four_sides.png" width="100%">
-</p>
+Every ready-made material, from the same side:
 
-The pictures below were made with the first version of this project.
+| gold | copper | silver | porcelain | obsidian |
+|---|---|---|---|---|
+| ![gold](./gallery/material_gold.png) | ![copper](./gallery/material_copper.png) | ![silver](./gallery/material_silver.png) | ![porcelain](./gallery/material_porcelain.png) | ![obsidian](./gallery/material_obsidian.png) |
 
-<p align="center">
-  <img src="./gallery/mandelbulb_animated.gif" width="80%">
-  <br>
-  <img src="./gallery/mandelbulb_frame_fr.png" width="49%">
-  <img src="./gallery/mandelbulb_frame_br.png" width="49%">
-</p>
+| lava | soap film | beetle shell | coral | plain |
+|---|---|---|---|---|
+| ![lava](./gallery/material_lava.png) | ![soap film](./gallery/material_soap_film.png) | ![beetle shell](./gallery/material_beetle_shell.png) | ![coral](./gallery/material_coral.png) | ![plain](./gallery/material_plain.png) |
+
+Glossiness sets how sharp the reflections are. This is gold from close by:
+
+| 0.3 | 0.8 | 1 |
+|---|---|---|
+| ![glossiness 0.3](./gallery/glossiness_0.3.png) | ![glossiness 0.8](./gallery/glossiness_0.8.png) | ![glossiness 1](./gallery/glossiness_1.0.png) |
+
+The demos make the pictures on this page. Each one saves a small, quick version next to itself, which git ignores:
+
+```bash
+uv run demos/demo_materials.py
+uv run demos/demo_glossiness.py
+uv run demos/demo_orbit.py
+```
+
+To renew the pictures in `gallery/` after the look has changed, set `SAVE_TO_GALLERY` at the top of a demo, and run it again. This makes larger pictures with less noise, and takes minutes instead of seconds.
+
+---
 
 ## Getting set up
 
@@ -52,10 +63,6 @@ The material is gold if you leave it out. The others are `plain`, `coral`, `copp
 uv run mandelbulb view-scene --material lava
 ```
 
-<p align="center">
-  <img src="./gallery/mandelbulb_window.png" width="60%">
-</p>
-
 To run `mandelbulb` from any folder, without `uv run`, install it as a tool:
 
 ```bash
@@ -76,7 +83,11 @@ Run the unit tests:
 uv run pytest
 ```
 
+---
+
 ## How it works
+
+The camera, the window, and saving pictures come from [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). What lives here is the fractal: how far away it is, and how light falls on it.
 
 - `estimate_distances.py` says how far any point is from the fractal.
 - A ray steps forward by that distance, over and over, until it is almost touching.
@@ -89,11 +100,17 @@ uv run pytest
 - A thin film sends light back from both of its faces. The two parts add up for some colours and cancel for others, depending on the viewing angle.
 - Lava gives off its own light, most strongly where a point's path comes close to the centre, which is in the crevices.
 
+---
+
 ## Project layout
 
 ```text
 <project>/
-├── gallery/  # pictures
+├── demos/
+│   ├── demo_materials.py  # one picture per material
+│   ├── demo_glossiness.py  # close-ups, from dull to mirror
+│   └── demo_orbit.py  # an animation that goes around once
+├── gallery/  # the pictures on this page
 ├── src/
 │   └── mandelbulb/
 │       ├── user_interface.py  # the commands and their arguments
@@ -111,6 +128,8 @@ uv run pytest
 └── utests/  # unit tests
 ```
 
+---
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+This project is licensed under the MIT License; see the [LICENSE](./LICENSE) file for details.
