@@ -1,14 +1,10 @@
 # Mandelbulb
 
-The Mandelbulb is a 3D fractal: however far you zoom in, there is more to see. This project renders it by marching rays towards it, with shadows, reflections, and a choice of materials, and lets you drag it around in a window.
+The Mandelbulb is a three-dimensional fractal with detail at every scale, so there is no simple formula for where a ray of light meets its surface. This project finds the surface by marching each ray forward by an estimate of the distance that remains, and shades it with shadows, reflections and a choice of materials. You can explore the fractal in a window, or save frames from all the way around it.
 
 <p align="center">
   <img src="./gallery/orbit.gif" width="60%" alt="The Mandelbulb in gold, seen from all the way around">
 </p>
-
-The light source and the backdrop are fixed in space, so going around takes you from the lit side to the shadowed side and back.
-
-Three of the ready-made materials (click one to open it on its own):
 
 <p align="center">
   <a href="./gallery/mandelbulb-material=silver.png"><img src="./gallery/mandelbulb-material=silver.png" width="32%" alt="The Mandelbulb in silver"></a>
@@ -20,51 +16,47 @@ Three of the ready-made materials (click one to open it on its own):
 
 ## Getting set up
 
+Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
+
 ```bash
+git clone https://github.com/AstroKriel/Mandelbulb.git
+cd Mandelbulb
 uv sync
 ```
 
-Then run the tool from this folder. `--help` lists the commands, and `<command> --help` lists what a command takes:
+---
 
-```bash
-uv run mandelbulb --help
-```
+## Quick start
 
-| Command | What it does |
-|---|---|
-| `mandelbulb view-scene [--material NAME]` | opens the window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop |
-| `mandelbulb render-orbit [--material NAME] [--num-frames N]` | saves frames from all the way around (8 unless you say otherwise), in a folder inside the current one |
-
-The material is gold if you leave it out. The others are `plain`, `coral`, `copper`, `silver`, `porcelain`, `obsidian`, `lava`, `soap_film`, and `beetle_shell`:
+### Exploring the fractal
 
 ```bash
 uv run mandelbulb view-scene --material lava
 ```
 
-To run `mandelbulb` from any folder, without `uv run`, install it as a tool:
+Drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop. The materials are `gold` (the default), `plain`, `coral`, `copper`, `silver`, `porcelain`, `obsidian`, `lava`, `soap_film` and `beetle_shell`.
+
+### Saving frames
 
 ```bash
-uv tool install .
+uv run mandelbulb render-orbit --material copper --num-frames 36
 ```
 
-Everything else is set in the code, such as the resolution, which is a constant at the top of each file in `commands/`. To make your own material, add it to `MATERIALS` in `material_types.py`, and it shows up in the help:
+This saves frames from all the way around the fractal, in a folder inside the current one.
+
+### Making your own material
+
+Add it to `MATERIALS` in `src/mandelbulb/material_types.py`, and both commands will accept it:
 
 ```python
+import dataclasses
+
 SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
 ```
 
-The backdrop is `DEFAULT_BACKDROP` in `mandelbulb_scene.py`. `hlidskjalf` describes what it can be.
+---
 
-The demos make the figures on this page. They save small, quick versions next to themselves, where git ignores them:
-
-```bash
-uv run demos/demo_materials.py
-uv run demos/demo_orbit.py
-```
-
-To renew the figures in `gallery/` after the look has changed, set `SAVE_TO_GALLERY` at the top of both demos, and run them again. This takes a few minutes.
-
-Run the unit tests:
+## Running the test suite
 
 ```bash
 uv run pytest
@@ -72,45 +64,13 @@ uv run pytest
 
 ---
 
-## How it works
-
-The camera, the window, and saving pictures come from [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer). What lives here is the fractal: how far away it is, and how light falls on it.
-
-- `estimate_distances.py` says how far any point is from the fractal.
-- A ray steps forward by that distance, over and over, until it is almost touching.
-- The surface faces the way that the distance grows fastest.
-- A point is coloured by where the fractal's own map takes it: how close its path comes to the centre, the equator, and the meridians (an orbit trap).
-- Light has an ambient, a diffuse, and a specular part, with soft shadows, fog, and mirrored rays.
-- A ray that hits nothing, or nothing more, takes its colour from the backdrop. So the backdrop is seen behind the fractal and in its reflections, but it does not light the surface; that is up to the light source and the ambient light.
-- Glossiness sets the size of the highlights and the blur of the reflections. The blur comes from tilting each mirrored ray at random, so a picture starts noisy, and clears up as more are averaged.
-- Metals tint what they mirror; other surfaces do not.
-- A thin film sends light back from both of its faces. The two parts add up for some colours and cancel for others, depending on the viewing angle.
-- Lava gives off its own light, most strongly where a point's path comes close to the centre, which is in the crevices.
-
----
-
 ## Project layout
 
 ```text
-<project>/
-├── demos/
-│   ├── demo_materials.py  # a figure of each of three materials
-│   └── demo_orbit.py  # an animation that goes around once
-├── gallery/  # the pictures on this page
-├── src/
-│   └── mandelbulb/
-│       ├── user_interface.py  # the commands and their arguments
-│       ├── commands/  # what each command does
-│       ├── estimate_distances.py  # distance to the fractal
-│       ├── light_types.py  # where the light comes from, and how it behaves
-│       ├── material_types.py  # what the surface is made of
-│       ├── trace_orbits.py  # where the map takes a point, which picks its colour
-│       ├── compute_film_colors.py  # colours of a thin film, which shift with the viewing angle
-│       ├── sample_reflections.py  # mirrored rays, tilted at random on rough surfaces
-│       ├── vector_operators.py  # dot products, mirrored directions, and blends
-│       ├── _follow_rays.py  # the compiled loop that follows each ray through its reflections
-│       ├── _shade_surface.py  # finding and lighting the surface
-│       └── mandelbulb_scene.py  # the scene that hlidskjalf shows
+Mandelbulb/
+├── src/mandelbulb/  # the fractal, its materials, and the commands
+├── demos/  # scripts that make the figures above
+├── gallery/  # the figures above
 └── utests/  # unit tests
 ```
 
