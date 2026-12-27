@@ -8,10 +8,12 @@ The Mandelbulb is a 3D fractal: however far you zoom in, there is more to see. T
 
 The light source and the backdrop are fixed in space, so going around takes you from the lit side to the shadowed side and back.
 
-Three of the ready-made materials:
+Three of the ready-made materials (click one to open it on its own):
 
 <p align="center">
-  <img src="./gallery/materials.png" width="100%" alt="The Mandelbulb in silver, coral, and copper">
+  <a href="./gallery/mandelbulb-material=silver.png"><img src="./gallery/mandelbulb-material=silver.png" width="32%" alt="The Mandelbulb in silver"></a>
+  <a href="./gallery/mandelbulb-material=coral.png"><img src="./gallery/mandelbulb-material=coral.png" width="32%" alt="The Mandelbulb in coral"></a>
+  <a href="./gallery/mandelbulb-material=copper.png"><img src="./gallery/mandelbulb-material=copper.png" width="32%" alt="The Mandelbulb in copper"></a>
 </p>
 
 ---
@@ -92,7 +94,7 @@ The camera, the window, and saving pictures come from [`hlidskjalf`](https://git
 ```text
 <project>/
 ├── demos/
-│   ├── demo_materials.py  # three materials, side by side
+│   ├── demo_materials.py  # a figure of each of three materials
 │   └── demo_orbit.py  # an animation that goes around once
 ├── gallery/  # the pictures on this page
 ├── src/
