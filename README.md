@@ -8,35 +8,11 @@ The Mandelbulb is a 3D fractal: however far you zoom in, there is more to see. T
 
 The light source and the backdrop are fixed in space, so going around takes you from the lit side to the shadowed side and back.
 
----
+Three of the ready-made materials:
 
-## Gallery
-
-Every ready-made material, from the same side:
-
-| gold | copper | silver | porcelain | obsidian |
-|---|---|---|---|---|
-| ![gold](./gallery/material_gold.png) | ![copper](./gallery/material_copper.png) | ![silver](./gallery/material_silver.png) | ![porcelain](./gallery/material_porcelain.png) | ![obsidian](./gallery/material_obsidian.png) |
-
-| lava | soap film | beetle shell | coral | plain |
-|---|---|---|---|---|
-| ![lava](./gallery/material_lava.png) | ![soap film](./gallery/material_soap_film.png) | ![beetle shell](./gallery/material_beetle_shell.png) | ![coral](./gallery/material_coral.png) | ![plain](./gallery/material_plain.png) |
-
-Glossiness sets how sharp the reflections are. This is gold from close by:
-
-| 0.3 | 0.8 | 1 |
-|---|---|---|
-| ![glossiness 0.3](./gallery/glossiness_0.3.png) | ![glossiness 0.8](./gallery/glossiness_0.8.png) | ![glossiness 1](./gallery/glossiness_1.0.png) |
-
-The demos make the pictures on this page. Each one saves a small, quick version next to itself, which git ignores:
-
-```bash
-uv run demos/demo_materials.py
-uv run demos/demo_glossiness.py
-uv run demos/demo_orbit.py
-```
-
-To renew the pictures in `gallery/` after the look has changed, set `SAVE_TO_GALLERY` at the top of a demo, and run it again. This makes larger pictures with less noise, and takes minutes instead of seconds.
+<p align="center">
+  <img src="./gallery/materials.png" width="100%" alt="The Mandelbulb in silver, coral, and copper">
+</p>
 
 ---
 
@@ -77,6 +53,15 @@ SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
 
 The backdrop is `DEFAULT_BACKDROP` in `mandelbulb_scene.py`. `hlidskjalf` describes what it can be.
 
+The demos make the figures on this page. They save small, quick versions next to themselves, where git ignores them:
+
+```bash
+uv run demos/demo_materials.py
+uv run demos/demo_orbit.py
+```
+
+To renew the figures in `gallery/` after the look has changed, set `SAVE_TO_GALLERY` at the top of both demos, and run them again. This takes a few minutes.
+
 Run the unit tests:
 
 ```bash
@@ -107,8 +92,7 @@ The camera, the window, and saving pictures come from [`hlidskjalf`](https://git
 ```text
 <project>/
 ├── demos/
-│   ├── demo_materials.py  # one picture per material
-│   ├── demo_glossiness.py  # close-ups, from dull to mirror
+│   ├── demo_materials.py  # three materials, side by side
 │   └── demo_orbit.py  # an animation that goes around once
 ├── gallery/  # the pictures on this page
 ├── src/
