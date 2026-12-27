@@ -1,4 +1,8 @@
 # ignore extraneous code-products
 .DS_Store
 **/__pycache__
+
+# what the demos save next to themselves; the best versions are kept in `gallery/`
 **.png
+**.gif
+!gallery/*

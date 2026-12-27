@@ -33,6 +33,7 @@ packages = ["src/mandelbulb"]
 [dependency-groups]
 dev = [
   "basedpyright>=1.0",
+  "pillow>=13.0.0",
   "pytest>=9.0.2",
 ]
 
@@ -41,7 +42,7 @@ pythonpath = ["src"]
 testpaths = ["utests"]
 
 [tool.pyright]
-include = ["src", "utests"]
+include = ["src", "demos", "utests"]
 extraPaths = ["src"]
 
 ## --- rules to enforce
