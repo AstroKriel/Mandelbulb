@@ -3,7 +3,7 @@
 The Mandelbulb is a three-dimensional fractal with detail at every scale, so there is no simple formula for where a ray of light meets its surface. This project estimates how far away the surface is, and [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer) marches each ray forward by that distance until it arrives, then adds shadows, reflections and a choice of materials. You can explore the fractal in a window, or save frames from all the way around it.
 
 <p align="center">
-  <img src="./gallery/orbit.gif" width="60%" alt="The Mandelbulb in gold, seen from all the way around">
+  <img src="./gallery/mandelbulb_orbit.gif" width="60%" alt="The Mandelbulb in gold, seen from all the way around">
 </p>
 
 <p align="center">
