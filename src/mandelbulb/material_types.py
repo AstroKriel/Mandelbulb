@@ -8,7 +8,7 @@
 from dataclasses import dataclass
 
 ## personal
-from hlidskjalf.surfaces.material_types import Material
+from hlidskjalf.scenes.surfaces.material_types import Material
 from hlidskjalf.vector_operators import Vector
 
 ##

@@ -15,7 +15,7 @@ import numpy
 from hlidskjalf import create_camera_rays
 from hlidskjalf.backdrop import Backdrop, create_solid_backdrop
 from hlidskjalf.scene_types import FloatArray, OrbitCamera
-from hlidskjalf.surfaces.light_types import Lighting, LightSource
+from hlidskjalf.scenes.surfaces.light_types import Lighting, LightSource
 
 ## local
 from mandelbulb import mandelbulb_scene
