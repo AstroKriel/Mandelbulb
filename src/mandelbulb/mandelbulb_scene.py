@@ -5,6 +5,7 @@
 ##
 
 ## stdlib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -48,7 +49,7 @@ DEFAULT_LIGHTING: Lighting = Lighting(fog_density=0.03)
 @dataclass(frozen=True)
 class MandelbulbScene:
     """
-    The Mandelbulb, lit by one light source, in front of a backdrop.
+    The Mandelbulb, lit by any number of light sources, in front of a backdrop.
 
     The backdrop is seen behind the surface and in its reflections, but does not light it: ambient light is set in `Lighting`.
 
@@ -66,7 +67,7 @@ class MandelbulbScene:
 
     power: float = 8.0
     material: MandelbulbMaterial = MandelbulbMaterial()
-    light_source: LightSource = LightSource()
+    light_sources: Sequence[LightSource] = (LightSource(),)
     lighting: Lighting = DEFAULT_LIGHTING
     backdrop: Backdrop = DEFAULT_BACKDROP
     hit_tolerance: float = 5e-4
@@ -104,7 +105,7 @@ class MandelbulbScene:
         )
         return SurfaceScene(
             surfaces=[surface],
-            light_source=self.light_source,
+            light_sources=self.light_sources,
             lighting=self.lighting,
             backdrop=self.backdrop,
             hit_tolerance=self.hit_tolerance,
