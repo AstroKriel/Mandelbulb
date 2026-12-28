@@ -94,8 +94,8 @@ class MandelbulbScene:
             ],
         )
         surface = Surface(
-            distance_fn=estimate_distances.estimate_distance,
-            distance_params=(self.power,),
+            signed_distance_fn=estimate_distances.estimate_distance,
+            signed_distance_params=(self.power,),
             bounds=BOUNDING_BALL,
             material=self.material,
             color_fn=color_surface.compute_surface_color,
