@@ -1,8 +1,8 @@
 ## { SCRIPT
 """
-Save an animation that goes around the Mandelbulb once, from its lit side to its shadowed side and back.
+Look at the Mandelbulb: save an animation that goes around it once, from its lit side to its shadowed side and back, save one picture, or explore it in a window.
 
-Run it with `uv run demos/demo_orbit.py`; the animation is saved next to it. To make the one in `gallery/`, set `SAVE_TO_GALLERY` first.
+Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the files are saved next to it. When the window closes, the script prints the view it was left at, to paste into `CAMERA`. To make the animation in `gallery/`, keep the orbit and set `SAVE_TO_GALLERY`.
 """
 
 ##
@@ -10,17 +10,13 @@ Run it with `uv run demos/demo_orbit.py`; the animation is saved next to it. To 
 ##
 
 ## stdlib
-import dataclasses
 import math
 from pathlib import Path
 
-## third-party
-import numpy
-from PIL import Image
-
 ## personal
 from hlidskjalf.scene_types import OrbitCamera
-from hlidskjalf.views import render_pictures
+from hlidskjalf.views import camera_info, choose_view
+from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
 
 ## local
@@ -31,6 +27,10 @@ from mandelbulb.mandelbulb_scene import MandelbulbScene
 ## === GLOBAL PARAMS
 ##
 
+## one picture, a window to explore, or an animation; see `Views`
+VIEW: Views = Views.ORBIT
+## write the view in the top left corner
+SHOW_CAMERA_INFO: bool = False
 ## larger pictures, averaged over more passes, for the gallery
 SAVE_TO_GALLERY: bool = False
 OUTPUT_DIR: Path = Path(__file__).parent.parent / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
@@ -55,28 +55,26 @@ CAMERA: OrbitCamera = OrbitCamera(
 
 def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
-    manage_log.log_task(f"rendering {NUM_FRAMES} frames of an orbit")
-    scene = MandelbulbScene(material=material_types.GOLD)
-    frames: list[Image.Image] = []
-    for frame_index in range(NUM_FRAMES):
-        picture = render_pictures.render_picture(
-            scene,
-            camera=dataclasses.replace(CAMERA, azimuth=2.0 * math.pi * frame_index / NUM_FRAMES),
-            num_passes=NUM_PASSES,
+    manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
+    last_camera = choose_view.show_scene(
+        MandelbulbScene(material=material_types.GOLD),
+        camera=CAMERA,
+        view=VIEW,
+        output_dir=OUTPUT_DIR,
+        scene_name="mandelbulb",
+        num_passes=NUM_PASSES,
+        show_camera_info=SHOW_CAMERA_INFO,
+        num_orbit_frames=NUM_FRAMES,
+        orbit_seconds=ORBIT_SECONDS,
+    )
+    if VIEW is Views.INTERACTIVE:
+        manage_log.log_note("to save this view, paste these lines into `CAMERA`, and change `VIEW`:")
+        manage_log.log_return(camera_info.format_camera_lines(last_camera))
+    else:
+        manage_log.log_outcome(
+            f"saved the {VIEW.value} in {OUTPUT_DIR}",
+            status=manage_log.OutcomeStatus.SUCCESS,
         )
-        pixels = numpy.round(255.0 * numpy.clip(picture, 0.0, 1.0)).astype(numpy.uint8)
-        frames.append(Image.fromarray(pixels))
-    frames[0].save(
-        OUTPUT_DIR / "orbit.gif",
-        save_all=True,
-        append_images=frames[1:],
-        duration=1000.0 * ORBIT_SECONDS / NUM_FRAMES,
-        loop=0,  # forever
-    )
-    manage_log.log_outcome(
-        f"saved the animation in {OUTPUT_DIR}",
-        status=manage_log.OutcomeStatus.SUCCESS,
-    )
 
 
 ##
