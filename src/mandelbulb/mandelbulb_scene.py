@@ -42,7 +42,7 @@ DEFAULT_BACKDROP: Backdrop = Backdrop(
 DEFAULT_LIGHTING: Lighting = Lighting(fog_density=0.03)
 
 ##
-## === SCENE
+## === DATA TYPES
 ##
 
 
