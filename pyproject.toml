@@ -17,7 +17,7 @@ mandelbulb = "mandelbulb.user_interface:main"
 
 ## personal libraries are pinned to a commit until their first tagged release
 [tool.uv.sources]
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "254bc94a820619e60b964d4de11c6f500e7ad962" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "c08146fd522291f93ae2f28504bbee8fbdffad62" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 [build-system]
