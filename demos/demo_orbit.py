@@ -19,8 +19,8 @@ import numpy
 from PIL import Image
 
 ## personal
-from hlidskjalf import render_pictures
 from hlidskjalf.scene_types import OrbitCamera
+from hlidskjalf.views import render_pictures
 from huginn import manage_log
 
 ## local

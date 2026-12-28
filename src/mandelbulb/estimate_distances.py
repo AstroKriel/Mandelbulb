@@ -8,8 +8,8 @@
 import numba
 import numpy
 
-## local
-from mandelbulb.vector_operators import Vector
+## personal
+from hlidskjalf.vector_operators import Vector
 
 ##
 ## === GLOBAL PARAMS

@@ -18,7 +18,7 @@ from huginn import (
 ## local
 from mandelbulb import material_types
 from mandelbulb.commands import render_orbit, view_scene
-from mandelbulb.material_types import Material
+from mandelbulb.material_types import MandelbulbMaterial
 
 ##
 ## === INPUT VALUE TYPES
@@ -30,7 +30,7 @@ MATERIAL_NAMES_TEXT: str = ", ".join(material_types.MATERIALS)
 
 def _convert_str_to_material(
     text: str,
-) -> Material:
+) -> MandelbulbMaterial:
     if text not in material_types.MATERIALS:
         raise argparse.ArgumentTypeError(f"material must be one of {MATERIAL_NAMES_TEXT}; got `{text}`.")
     return material_types.MATERIALS[text]

@@ -8,9 +8,11 @@
 import numba
 import numpy
 
+## personal
+from hlidskjalf.vector_operators import Vector
+
 ## local
 from mandelbulb import estimate_distances
-from mandelbulb.vector_operators import Vector
 
 ##
 ## === GLOBAL PARAMS

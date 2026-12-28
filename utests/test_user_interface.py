@@ -71,7 +71,7 @@ class TestMaterialArgument(unittest.TestCase):
     def get_material(
         self,
         *argv: str,
-    ) -> material_types.Material:
+    ) -> material_types.MandelbulbMaterial:
         """Run `render-orbit` without rendering, and return the material that the scene is made with."""
         with mock.patch.object(render_orbit, "MandelbulbScene") as scene_class:
             run_tool("--dry-run", "render-orbit", *argv)

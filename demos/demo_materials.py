@@ -18,8 +18,8 @@ import matplotlib.pyplot as mpl_plot
 import numpy
 
 ## personal
-from hlidskjalf import render_pictures
 from hlidskjalf.scene_types import FloatArray, OrbitCamera
+from hlidskjalf.views import render_pictures
 from huginn import manage_log
 
 ## local

@@ -279,12 +279,13 @@ wheels = [
 [[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596#51943e1ee33a5666cd37b0e77b6ba80bd530f596" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=2f21be8c48edc33676ca3e0bbc05474d167a0000#2f21be8c48edc33676ca3e0bbc05474d167a0000" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pillow" },
 ]
 
 [package.optional-dependencies]
@@ -500,7 +501,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hlidskjalf", extras = ["interactive"], git = "https://github.com/AstroKriel/SceneRenderer.git?rev=51943e1ee33a5666cd37b0e77b6ba80bd530f596" },
+    { name = "hlidskjalf", extras = ["interactive"], git = "https://github.com/AstroKriel/SceneRenderer.git?rev=2f21be8c48edc33676ca3e0bbc05474d167a0000" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
     { name = "numba", specifier = ">=0.68.1" },
     { name = "numpy", specifier = ">=2.2" },
