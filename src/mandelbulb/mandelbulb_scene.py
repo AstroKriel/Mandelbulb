@@ -6,19 +6,20 @@
 
 ## stdlib
 from dataclasses import dataclass, field
+from functools import cached_property
 
 ## third-party
 import numpy
 
 ## personal
-from hlidskjalf import compute_intersections
 from hlidskjalf.backdrop import Backdrop, BackdropNoise
 from hlidskjalf.scene_types import Ball, FloatArray
+from hlidskjalf.surfaces.light_types import Lighting, LightSource
+from hlidskjalf.surfaces.surface_scene import SurfaceScene
 
 ## local
-from mandelbulb import _follow_rays, _shade_surface, estimate_distances
-from mandelbulb.light_types import Lighting, LightSource
-from mandelbulb.material_types import Material
+from mandelbulb import color_surface, estimate_distances
+from mandelbulb.material_types import MandelbulbMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -35,6 +36,8 @@ DEFAULT_BACKDROP: Backdrop = Backdrop(
     horizon_color=(0.06, 0.07, 0.10),
     noise=BackdropNoise(),
 )
+## a little fog, so that parts further away look further away
+DEFAULT_LIGHTING: Lighting = Lighting(fog_density=0.03)
 
 ##
 ## === SCENE
@@ -61,9 +64,9 @@ class MandelbulbScene:
     """
 
     power: float = 8.0
-    material: Material = Material()
+    material: MandelbulbMaterial = MandelbulbMaterial()
     light_source: LightSource = LightSource()
-    lighting: Lighting = Lighting()
+    lighting: Lighting = DEFAULT_LIGHTING
     backdrop: Backdrop = DEFAULT_BACKDROP
     hit_tolerance: float = 5e-4
     random_generator: numpy.random.Generator = field(default_factory=lambda: numpy.random.default_rng(0))
@@ -73,8 +76,36 @@ class MandelbulbScene:
     ) -> None:
         if not self.power > 1.0:
             raise ValueError(f"`power` must be more than 1; got {self.power}.")
-        if not self.hit_tolerance > 0.0:
-            raise ValueError(f"`hit_tolerance` must be positive; got {self.hit_tolerance}.")
+
+    @cached_property
+    def surface_scene(
+        self,
+    ) -> SurfaceScene:
+        """The same scene, in the form that `hlidskjalf` renders."""
+        palette = self.material.palette
+        palette_colors = numpy.array(
+            [
+                palette.base_color,
+                palette.meridian_color,
+                palette.equator_color,
+                palette.center_color,
+            ],
+        )
+        return SurfaceScene(
+            distance_fn=estimate_distances.estimate_distance,
+            distance_params=(self.power,),
+            bounds=BOUNDING_BALL,
+            material=self.material,
+            color_fn=color_surface.compute_surface_color,
+            color_params=(self.power, palette_colors),
+            glow_fn=color_surface.compute_glow_strength,
+            glow_params=(self.power,),
+            light_source=self.light_source,
+            lighting=self.lighting,
+            backdrop=self.backdrop,
+            hit_tolerance=self.hit_tolerance,
+            random_generator=self.random_generator,
+        )
 
     def compute_ray_colors(
         self,
@@ -83,56 +114,9 @@ class MandelbulbScene:
         ray_directions: FloatArray,
     ) -> FloatArray:
         """Compute the colour seen along each ray, which may be brighter than 1; shape (num_rays, 3)."""
-        enter_distances, exit_distances = compute_intersections.compute_ball_interval(
+        return self.surface_scene.compute_ray_colors(
             ray_origin=ray_origin,
             ray_directions=ray_directions,
-            ball=BOUNDING_BALL,
-        )
-        light_x, light_y, light_z = self.light_source.compute_position()
-        palette = self.material.palette
-        glow_red, glow_green, glow_blue = self.material.glow_color
-        return _follow_rays.compute_ray_colors(
-            ray_origin=ray_origin,
-            ray_directions=ray_directions,
-            enter_distances=enter_distances,
-            exit_distances=exit_distances,
-            power=self.power,
-            hit_tolerance=self.hit_tolerance,
-            lighting_params=_shade_surface.LightingParams(
-                light_x=light_x,
-                light_y=light_y,
-                light_z=light_z,
-                ambient=self.lighting.ambient,
-                diffuse=self.lighting.diffuse,
-                shadow_sharpness=self.lighting.shadow_sharpness,
-                fog_density=self.lighting.fog_density,
-                max_reflections=self.lighting.max_reflections,
-            ),
-            material_params=_shade_surface.MaterialParams(
-                reflection_exponent=self.material.reflection_exponent,
-                highlight_exponent=self.material.highlight_exponent,
-                highlight_brightness=self.material.highlight_brightness,
-                reflection=self.material.reflection,
-                metalness=self.material.metalness,
-                film_thickness=self.material.film_thickness,
-                glow_red=glow_red,
-                glow_green=glow_green,
-                glow_blue=glow_blue,
-            ),
-            palette_colors=numpy.array(
-                [
-                    palette.base_color,
-                    palette.meridian_color,
-                    palette.equator_color,
-                    palette.center_color,
-                ],
-            ),
-            backdrop_params=self.backdrop.params,
-            ray_seeds=self.random_generator.integers(
-                low=0,
-                high=2**32,
-                size=ray_directions.shape[0],
-            ),
         )
 
 

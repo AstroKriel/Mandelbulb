@@ -9,14 +9,14 @@ import math
 from pathlib import Path
 
 ## personal
-from hlidskjalf import render_pictures
 from hlidskjalf.scene_types import OrbitCamera
+from hlidskjalf.views import render_pictures
 from huginn import manage_log, manage_shell
 
 ## local
 from mandelbulb import material_types
 from mandelbulb.mandelbulb_scene import MandelbulbScene
-from mandelbulb.material_types import Material
+from mandelbulb.material_types import MandelbulbMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -33,7 +33,7 @@ NUM_PASSES: int = 16
 
 
 def get_material_name(
-    material: Material,
+    material: MandelbulbMaterial,
 ) -> str:
     for material_name, named_material in material_types.MATERIALS.items():
         if material == named_material:
@@ -68,7 +68,7 @@ def render_and_save_frame(
 
 def render_orbit(
     *,
-    material: Material,
+    material: MandelbulbMaterial,
     num_frames: int,
 ) -> None:
     """

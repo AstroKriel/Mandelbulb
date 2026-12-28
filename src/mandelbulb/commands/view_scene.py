@@ -8,13 +8,13 @@
 import math
 
 ## personal
-from hlidskjalf import view_scenes
 from hlidskjalf.scene_types import OrbitCamera
+from hlidskjalf.views import view_scenes
 from huginn import manage_log
 
 ## local
 from mandelbulb import mandelbulb_scene
-from mandelbulb.material_types import Material
+from mandelbulb.material_types import MandelbulbMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -30,7 +30,7 @@ NUM_PASSES: int = 32
 
 def view_scene(
     *,
-    material: Material,
+    material: MandelbulbMaterial,
 ) -> None:
     """Open a window on the Mandelbulb, and wait until it is closed."""
     manage_log.log_task("opening the Mandelbulb; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop")

@@ -1,6 +1,6 @@
 # Mandelbulb
 
-The Mandelbulb is a three-dimensional fractal with detail at every scale, so there is no simple formula for where a ray of light meets its surface. This project finds the surface by marching each ray forward by an estimate of the distance that remains, and shades it with shadows, reflections and a choice of materials. You can explore the fractal in a window, or save frames from all the way around it.
+The Mandelbulb is a three-dimensional fractal with detail at every scale, so there is no simple formula for where a ray of light meets its surface. This project estimates how far away the surface is, and [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer) marches each ray forward by that distance until it arrives, then adds shadows, reflections and a choice of materials. You can explore the fractal in a window, or save frames from all the way around it.
 
 <p align="center">
   <img src="./gallery/orbit.gif" width="60%" alt="The Mandelbulb in gold, seen from all the way around">
@@ -51,7 +51,7 @@ Add it to `MATERIALS` in `src/mandelbulb/material_types.py`, and both commands w
 ```python
 import dataclasses
 
-SATIN_GOLD: Material = dataclasses.replace(GOLD, glossiness=0.4)
+SATIN_GOLD: MandelbulbMaterial = dataclasses.replace(GOLD, glossiness=0.4)
 ```
 
 ---
