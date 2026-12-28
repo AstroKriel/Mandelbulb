@@ -10,7 +10,7 @@ from pathlib import Path
 
 ## personal
 from hlidskjalf.scene_types import OrbitCamera
-from hlidskjalf.views import render_pictures
+from hlidskjalf.views import move_camera, render_pictures
 from huginn import manage_log, manage_shell
 
 ## local
@@ -44,18 +44,9 @@ def get_material_name(
 def render_and_save_frame(
     *,
     scene: MandelbulbScene,
-    azimuth: float,
+    camera: OrbitCamera,
     file_path: Path,
 ) -> None:
-    camera = OrbitCamera(
-        target=(0.0, 0.0, 0.0),
-        distance=3.0,
-        azimuth=azimuth,
-        elevation=math.radians(20.0),
-        field_of_view=math.radians(50.0),
-        num_pixels_x=NUM_PIXELS,
-        num_pixels_z=NUM_PIXELS,
-    )
     render_pictures.save_picture(
         render_pictures.render_picture(
             scene,
@@ -80,13 +71,26 @@ def render_orbit(
     output_dir = Path.cwd() / f"mandelbulb_orbit-material={material_name}-num_frames={num_frames}"
     manage_log.log_task(f"rendering {num_frames} frames around the Mandelbulb, in {output_dir}")
     scene = MandelbulbScene(material=material)
-    for frame_index in range(num_frames):
+    first_camera = OrbitCamera(
+        target=(0.0, 0.0, 0.0),
+        distance=3.0,
+        azimuth=0.0,
+        elevation=math.radians(20.0),
+        field_of_view=math.radians(50.0),
+        num_pixels_x=NUM_PIXELS,
+        num_pixels_z=NUM_PIXELS,
+    )
+    orbit_cameras = move_camera.create_orbit_cameras(
+        first_camera,
+        num_frames=num_frames,
+    )
+    for frame_index, camera in enumerate(orbit_cameras):
         file_path = output_dir / f"mandelbulb_{frame_index:04d}.png"
         manage_shell.run_fn(
             fn=render_and_save_frame,
             fn_kwargs={
                 "scene": scene,
-                "azimuth": 2.0 * math.pi * frame_index / num_frames,
+                "camera": camera,
                 "file_path": file_path,
             },
             purpose=f"render frame {frame_index + 1} of {num_frames}",

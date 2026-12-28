@@ -6,10 +6,12 @@
 
 ## stdlib
 import math
+from pathlib import Path
 
 ## personal
 from hlidskjalf.scene_types import OrbitCamera
-from hlidskjalf.views import view_scenes
+from hlidskjalf.views import choose_view
+from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
 
 ## local
@@ -22,6 +24,8 @@ from mandelbulb.material_types import MandelbulbMaterial
 
 ## averaging pictures while the mouse rests smooths jagged edges, and the noise of blurred reflections
 NUM_PASSES: int = 32
+## write the view in the top left corner
+SHOW_CAMERA_INFO: bool = False
 
 ##
 ## === COMMAND
@@ -35,7 +39,7 @@ def view_scene(
     """Open a window on the Mandelbulb, and wait until it is closed."""
     manage_log.log_task("opening the Mandelbulb; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop")
     manage_log.log_note("the first picture takes a while, because the loops compile first")
-    viewer = view_scenes.SceneViewer(
+    choose_view.show_scene(
         mandelbulb_scene.MandelbulbScene(material=material),
         camera=OrbitCamera(
             target=(0.0, 0.0, 0.0),
@@ -46,10 +50,12 @@ def view_scene(
             num_pixels_x=800,
             num_pixels_z=600,
         ),
+        view=Views.INTERACTIVE,
+        output_dir=Path.cwd(),  # the window saves nothing
+        scene_name="Mandelbulb",
         num_passes=NUM_PASSES,
-        title="Mandelbulb",
+        show_camera_info=SHOW_CAMERA_INFO,
     )
-    viewer.run()
     manage_log.log_outcome(
         "closed the window",
         status=manage_log.OutcomeStatus.SUCCESS,
