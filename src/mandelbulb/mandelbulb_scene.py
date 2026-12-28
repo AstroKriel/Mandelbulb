@@ -14,8 +14,9 @@ import numpy
 ## personal
 from hlidskjalf.backdrop import Backdrop, BackdropNoise
 from hlidskjalf.scene_types import Ball, FloatArray
-from hlidskjalf.surfaces.light_types import Lighting, LightSource
-from hlidskjalf.surfaces.surface_scene import SurfaceScene
+from hlidskjalf.scenes.surfaces.light_types import Lighting, LightSource
+from hlidskjalf.scenes.surfaces.surface_scene import SurfaceScene
+from hlidskjalf.scenes.surfaces.surface_types import Surface
 
 ## local
 from mandelbulb import color_surface, estimate_distances
@@ -91,7 +92,7 @@ class MandelbulbScene:
                 palette.center_color,
             ],
         )
-        return SurfaceScene(
+        surface = Surface(
             distance_fn=estimate_distances.estimate_distance,
             distance_params=(self.power,),
             bounds=BOUNDING_BALL,
@@ -100,6 +101,9 @@ class MandelbulbScene:
             color_params=(self.power, palette_colors),
             glow_fn=color_surface.compute_glow_strength,
             glow_params=(self.power,),
+        )
+        return SurfaceScene(
+            surfaces=[surface],
             light_source=self.light_source,
             lighting=self.lighting,
             backdrop=self.backdrop,
