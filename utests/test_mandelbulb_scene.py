@@ -108,14 +108,15 @@ class TestMandelbulbScene(unittest.TestCase):
         ambient_color = compute_color_at_center(
             mandelbulb_scene.MandelbulbScene(
                 material=MandelbulbMaterial(specular=0.0),
-                lighting=Lighting(diffuse=0.0),
+                light_sources=[],
+                lighting=Lighting(),
             ),
         )
         lit_color = compute_color_at_center(
-            mandelbulb_scene.MandelbulbScene(light_source=LightSource(azimuth=0.0)),
+            mandelbulb_scene.MandelbulbScene(light_sources=[LightSource(azimuth=0.0)]),
         )
         shaded_color = compute_color_at_center(
-            mandelbulb_scene.MandelbulbScene(light_source=LightSource(azimuth=math.pi)),
+            mandelbulb_scene.MandelbulbScene(light_sources=[LightSource(azimuth=math.pi)]),
         )
         self.assertGreater(lit_color[0, 0], ambient_color[0, 0] + 0.1)
         numpy.testing.assert_allclose(shaded_color, ambient_color, atol=0.1)
@@ -176,9 +177,9 @@ class TestMandelbulbScene(unittest.TestCase):
                     specular=0.0,
                     glow_color=glow_color,
                 ),
+                light_sources=[],
                 lighting=Lighting(
                     ambient=0.0,
-                    diffuse=0.0,
                     max_reflections=0,
                 ),
                 backdrop=BLACK_BACKDROP,
