@@ -277,10 +277,22 @@ wheels = [
 ]
 
 [[package]]
+name = "heimdall"
+version = "0.1.0"
+source = { git = "https://github.com/AstroKriel/TypeValidator.git?rev=0529890c8a3e9e11bc2d26561adabb5c88d61e9d#0529890c8a3e9e11bc2d26561adabb5c88d61e9d" }
+
+[package.optional-dependencies]
+arrays = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[[package]]
 name = "hlidskjalf"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=49b36a2aa08870f4f5135d1a13fd211541774a25#49b36a2aa08870f4f5135d1a13fd211541774a25" }
+source = { git = "https://github.com/AstroKriel/SceneRenderer.git?rev=dd2c1eb0a96ce1de7e6c738274e2380157f75e38#dd2c1eb0a96ce1de7e6c738274e2380157f75e38" }
 dependencies = [
+    { name = "heimdall", extra = ["arrays"] },
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -501,7 +513,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hlidskjalf", extras = ["interactive"], git = "https://github.com/AstroKriel/SceneRenderer.git?rev=49b36a2aa08870f4f5135d1a13fd211541774a25" },
+    { name = "hlidskjalf", extras = ["interactive"], git = "https://github.com/AstroKriel/SceneRenderer.git?rev=dd2c1eb0a96ce1de7e6c738274e2380157f75e38" },
     { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
     { name = "numba", specifier = ">=0.68.1" },
     { name = "numpy", specifier = ">=2.2" },
