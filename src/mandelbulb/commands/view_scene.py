@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 
 ## personal
-from hlidskjalf.scene_types import OrbitCamera
+from hlidskjalf.scene_types import OrbitalCamera
 from hlidskjalf.views import choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
@@ -41,7 +41,7 @@ def view_scene(
     manage_log.log_note("the first picture takes a while, because the loops compile first")
     choose_view.show_scene(
         mandelbulb_scene.MandelbulbScene(material=material),
-        camera=OrbitCamera(
+        orbital_camera=OrbitalCamera(
             target=(0.0, 0.0, 0.0),
             distance=3.0,
             azimuth=0.6,

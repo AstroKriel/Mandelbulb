@@ -14,7 +14,7 @@ import numpy
 ## personal
 from hlidskjalf import create_camera_rays
 from hlidskjalf.backdrop import Backdrop, create_solid_backdrop
-from hlidskjalf.scene_types import FloatArray, OrbitCamera
+from hlidskjalf.scene_types import FloatArray, OrbitalCamera
 from hlidskjalf.scenes.surfaces.light_types import Lighting, LightSource
 
 ## local
@@ -52,7 +52,7 @@ def compute_colors_across(
     scene: mandelbulb_scene.MandelbulbScene,
 ) -> FloatArray:
     """Look at the whole fractal, with 100 x 100 rays."""
-    camera = OrbitCamera(
+    orbital_camera = OrbitalCamera(
         target=(0.0, 0.0, 0.0),
         distance=3.0,
         azimuth=0.6,
@@ -62,8 +62,8 @@ def compute_colors_across(
         num_pixels_z=100,
     )
     return scene.compute_ray_colors(
-        ray_origin=create_camera_rays.compute_camera_position(camera),
-        ray_directions=create_camera_rays.create_camera_rays(camera),
+        ray_origin=create_camera_rays.compute_camera_position(orbital_camera),
+        ray_directions=create_camera_rays.create_camera_rays(orbital_camera),
     )
 
 
