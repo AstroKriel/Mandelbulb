@@ -36,7 +36,7 @@ BOUNDING_BALL: Ball = Ball(
 DEFAULT_BACKDROP: Backdrop = Backdrop(
     zenith_color=(0.55, 0.62, 0.74),
     horizon_color=(0.06, 0.07, 0.10),
-    noise=BackdropNoise(),
+    backdrop_noise=BackdropNoise(),
 )
 ## a little fog, so that parts further away look further away
 DEFAULT_LIGHTING: Lighting = Lighting(fog_density=0.03)
@@ -96,7 +96,7 @@ class MandelbulbScene:
         surface = Surface(
             signed_distance_fn=estimate_distances.estimate_distance,
             signed_distance_params=(self.power,),
-            bounds=BOUNDING_BALL,
+            bounding_ball=BOUNDING_BALL,
             material=self.material,
             color_fn=color_surface.compute_surface_color,
             color_params=(self.power, palette_colors),

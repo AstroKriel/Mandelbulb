@@ -2,7 +2,7 @@
 """
 Look at the Mandelbulb: save an animation that goes around it once, from its lit side to its shadowed side and back, save one picture, or explore it in a window.
 
-Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the files are saved next to it. When the window closes, the script prints the view it was left at, to paste into `CAMERA`. To make the animation in `gallery/`, keep the orbit and set `SAVE_TO_GALLERY`.
+Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the files are saved next to it. When the window closes, the script prints the view it was left at, to paste into `ORBITAL_CAMERA`. To make the animation in `gallery/`, keep the orbit and set `SAVE_TO_GALLERY`.
 """
 
 ##
@@ -14,7 +14,7 @@ import math
 from pathlib import Path
 
 ## personal
-from hlidskjalf.scene_types import OrbitCamera
+from hlidskjalf.scene_types import OrbitalCamera
 from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
@@ -38,7 +38,7 @@ NUM_PIXELS: int = 400 if SAVE_TO_GALLERY else 200
 NUM_PASSES: int = 4 if SAVE_TO_GALLERY else 2
 NUM_FRAMES: int = 36 if SAVE_TO_GALLERY else 24
 ORBIT_SECONDS: float = 4.8
-CAMERA: OrbitCamera = OrbitCamera(
+ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     target=(0.0, 0.0, 0.0),
     distance=3.0,
     azimuth=0.0,
@@ -56,9 +56,9 @@ CAMERA: OrbitCamera = OrbitCamera(
 def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
     manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
-    last_camera = choose_view.show_scene(
+    last_orbital_camera = choose_view.show_scene(
         MandelbulbScene(material=material_types.GOLD),
-        camera=CAMERA,
+        orbital_camera=ORBITAL_CAMERA,
         view=VIEW,
         output_dir=OUTPUT_DIR,
         scene_name="mandelbulb",
@@ -68,8 +68,8 @@ def main() -> None:
         orbit_seconds=ORBIT_SECONDS,
     )
     if VIEW is Views.INTERACTIVE:
-        manage_log.log_note("to save this view, paste these lines into `CAMERA`, and change `VIEW`:")
-        manage_log.log_return(camera_info.format_camera_lines(last_camera))
+        manage_log.log_note("to save this view, paste these lines into `ORBITAL_CAMERA`, and change `VIEW`:")
+        manage_log.log_return(camera_info.format_camera_lines(last_orbital_camera))
     else:
         manage_log.log_outcome(
             f"saved the {VIEW.value} in {OUTPUT_DIR}",

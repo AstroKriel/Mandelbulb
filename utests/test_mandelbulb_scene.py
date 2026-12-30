@@ -14,7 +14,7 @@ import numpy
 ## personal
 from hlidskjalf import create_camera_rays
 from hlidskjalf.backdrop import Backdrop, create_solid_backdrop
-from hlidskjalf.scene_types import FloatArray, OrbitCamera
+from hlidskjalf.scene_types import FloatArray, OrbitalCamera
 from hlidskjalf.scenes.surfaces.light_types import Lighting, LightSource
 
 ## local
@@ -52,7 +52,7 @@ def compute_colors_across(
     scene: mandelbulb_scene.MandelbulbScene,
 ) -> FloatArray:
     """Look at the whole fractal, with 100 x 100 rays."""
-    camera = OrbitCamera(
+    orbital_camera = OrbitalCamera(
         target=(0.0, 0.0, 0.0),
         distance=3.0,
         azimuth=0.6,
@@ -62,8 +62,8 @@ def compute_colors_across(
         num_pixels_z=100,
     )
     return scene.compute_ray_colors(
-        ray_origin=create_camera_rays.compute_camera_position(camera),
-        ray_directions=create_camera_rays.create_camera_rays(camera),
+        ray_origin=create_camera_rays.compute_camera_position(orbital_camera),
+        ray_directions=create_camera_rays.create_camera_rays(orbital_camera),
     )
 
 
@@ -91,11 +91,11 @@ class TestMandelbulbScene(unittest.TestCase):
         dark_backdrop, bright_backdrop = (
             create_solid_backdrop((brightness, brightness, brightness)) for brightness in (0.0, 1.0)
         )
-        for reflection, is_brighter in [(0.0, False), (0.5, True)]:
+        for reflected_fraction, is_brighter in [(0.0, False), (0.5, True)]:
             dark_color, bright_color = (
                 compute_color_at_center(
                     mandelbulb_scene.MandelbulbScene(
-                        material=MandelbulbMaterial(reflection=reflection),
+                        material=MandelbulbMaterial(reflected_fraction=reflected_fraction),
                         backdrop=backdrop,
                     ),
                 )[0, 0] for backdrop in (dark_backdrop, bright_backdrop)
@@ -107,7 +107,7 @@ class TestMandelbulbScene(unittest.TestCase):
     ) -> None:
         ambient_color = compute_color_at_center(
             mandelbulb_scene.MandelbulbScene(
-                material=MandelbulbMaterial(specular=0.0),
+                material=MandelbulbMaterial(highlight_strength=0.0),
                 light_sources=[],
                 lighting=Lighting(),
             ),
@@ -155,12 +155,12 @@ class TestMandelbulbScene(unittest.TestCase):
                         material=MandelbulbMaterial(
                             palette=RED,
                             glossiness=0.0,
-                            specular=specular,
+                            highlight_strength=highlight_strength,
                             metalness=metalness,
                         ),
                         lighting=Lighting(max_reflections=0),
                     ),
-                )[0] for specular in (0.0, 1.0)
+                )[0] for highlight_strength in (0.0, 1.0)
             )
             highlight = shiny_color - matte_color
             self.assertGreater(highlight[0], 0.0)
@@ -174,12 +174,12 @@ class TestMandelbulbScene(unittest.TestCase):
         ray_colors = compute_colors_across(
             mandelbulb_scene.MandelbulbScene(
                 material=MandelbulbMaterial(
-                    specular=0.0,
+                    highlight_strength=0.0,
                     glow_color=glow_color,
                 ),
                 light_sources=[],
                 lighting=Lighting(
-                    ambient=0.0,
+                    ambient_brightness=0.0,
                     max_reflections=0,
                 ),
                 backdrop=BLACK_BACKDROP,
@@ -213,7 +213,7 @@ class TestMandelbulbScene(unittest.TestCase):
             scene = mandelbulb_scene.MandelbulbScene(
                 material=MandelbulbMaterial(
                     glossiness=glossiness,
-                    reflection=1.0,
+                    reflected_fraction=1.0,
                 ),
             )
             first_picture, second_picture = (compute_colors_across(scene) for _ in range(2))

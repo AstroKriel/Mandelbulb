@@ -18,7 +18,7 @@ import matplotlib.pyplot as mpl_plot
 import numpy
 
 ## personal
-from hlidskjalf.scene_types import FloatArray, OrbitCamera
+from hlidskjalf.scene_types import FloatArray, OrbitalCamera
 from hlidskjalf.views import render_pictures
 from huginn import manage_log
 
@@ -40,7 +40,7 @@ DOTS_PER_INCH: int = 100
 ## as a fraction of the width of the figure
 LABEL_HEIGHT: float = 0.07
 LABEL_MARGIN: float = 0.04
-CAMERA: OrbitCamera = OrbitCamera(
+ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     target=(0.0, 0.0, 0.0),
     distance=3.0,
     azimuth=0.6,
@@ -94,7 +94,7 @@ def main() -> None:
         manage_log.log_task(f"rendering {material_name}")
         picture = render_pictures.render_picture(
             MandelbulbScene(material=material_types.MATERIALS[material_name]),
-            camera=CAMERA,
+            orbital_camera=ORBITAL_CAMERA,
             num_passes=NUM_PASSES,
         )
         figure_path = OUTPUT_DIR / f"mandelbulb-material={material_name}.png"

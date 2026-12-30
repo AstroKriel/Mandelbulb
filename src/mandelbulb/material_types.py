@@ -63,8 +63,8 @@ class MandelbulbMaterial(Material):
 
     palette: Palette = WHITE
     glossiness: float = 0.75
-    specular: float = 0.4
-    reflection: float = 0.3
+    highlight_strength: float = 0.4
+    reflected_fraction: float = 0.3
 
 
 ##
@@ -81,8 +81,8 @@ GOLD: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.62, 0.22, 0.09),
     ),
     glossiness=0.8,
-    specular=2.0,
-    reflection=0.35,
+    highlight_strength=2.0,
+    reflected_fraction=0.35,
     metalness=1.0,
 )
 CORAL: MandelbulbMaterial = MandelbulbMaterial(
@@ -93,8 +93,8 @@ CORAL: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.24, 0.30, 0.62),
     ),
     glossiness=0.9,
-    specular=0.4,
-    reflection=0.25,
+    highlight_strength=0.4,
+    reflected_fraction=0.25,
 )
 COPPER: MandelbulbMaterial = MandelbulbMaterial(
     palette=Palette(
@@ -104,8 +104,8 @@ COPPER: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.50, 0.18, 0.10),
     ),
     glossiness=0.8,
-    specular=2.0,
-    reflection=0.35,
+    highlight_strength=2.0,
+    reflected_fraction=0.35,
     metalness=1.0,
 )
 SILVER: MandelbulbMaterial = MandelbulbMaterial(
@@ -116,8 +116,8 @@ SILVER: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.42, 0.44, 0.50),
     ),
     glossiness=0.85,
-    specular=2.0,
-    reflection=0.35,
+    highlight_strength=2.0,
+    reflected_fraction=0.35,
     metalness=1.0,
 )
 PORCELAIN: MandelbulbMaterial = MandelbulbMaterial(
@@ -128,8 +128,8 @@ PORCELAIN: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.80, 0.85, 0.94),
     ),
     glossiness=0.95,
-    specular=0.5,
-    reflection=0.15,
+    highlight_strength=0.5,
+    reflected_fraction=0.15,
 )
 OBSIDIAN: MandelbulbMaterial = MandelbulbMaterial(
     palette=Palette(
@@ -139,8 +139,8 @@ OBSIDIAN: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.02, 0.02, 0.03),
     ),
     glossiness=0.85,
-    specular=1.5,
-    reflection=0.5,
+    highlight_strength=1.5,
+    reflected_fraction=0.5,
 )
 LAVA: MandelbulbMaterial = MandelbulbMaterial(
     palette=Palette(
@@ -150,8 +150,8 @@ LAVA: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.12, 0.09, 0.08),
     ),
     glossiness=0.4,
-    specular=0.2,
-    reflection=0.0,
+    highlight_strength=0.2,
+    reflected_fraction=0.0,
     glow_color=(5.0, 1.2, 0.15),
 )
 SOAP_FILM: MandelbulbMaterial = MandelbulbMaterial(
@@ -162,8 +162,8 @@ SOAP_FILM: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.95, 0.95, 0.95),
     ),
     glossiness=0.95,
-    specular=0.6,
-    reflection=0.3,
+    highlight_strength=0.6,
+    reflected_fraction=0.3,
     film_thickness=700.0,
 )
 BEETLE_SHELL: MandelbulbMaterial = MandelbulbMaterial(
@@ -174,8 +174,8 @@ BEETLE_SHELL: MandelbulbMaterial = MandelbulbMaterial(
         center_color=(0.35, 0.35, 0.35),
     ),
     glossiness=0.85,
-    specular=1.5,
-    reflection=0.3,
+    highlight_strength=1.5,
+    reflected_fraction=0.3,
     film_thickness=310.0,
 )
 
