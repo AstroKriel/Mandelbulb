@@ -1,6 +1,6 @@
 ## { SCRIPT
 """
-Look at the Mandelbulb: save an animation that goes around it once, from its orange side to its blue side and back, save one picture, or explore it in a window.
+Look at the Mandelbulb: save an animation that goes around it once, from its lit side to its shadowed side and back, save one picture, or explore it in a window.
 
 Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the files are saved next to it. When the window closes, the script prints the view it was left at, to paste into `ORBITAL_CAMERA`. To make the animation in `gallery/`, keep the orbit and set `SAVE_TO_GALLERY`.
 """
@@ -49,16 +49,16 @@ ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     num_pixels_x=NUM_PIXELS,
     num_pixels_z=NUM_PIXELS,
 )
-## on opposite sides, so that every view is lit, and the views in between show both colours
+## a quarter turn apart, so that both colours fall on the side that the orbit starts from; the far side is in shadow
 LIGHT_SOURCES: tuple[LightSource, ...] = (
     LightSource(
-        azimuth=math.radians(-50.0),
+        azimuth=math.radians(-45.0),
         elevation=0.5,
         color=(1.0, 0.5, 0.15),
         brightness=1.4,
     ),
     LightSource(
-        azimuth=math.radians(130.0),
+        azimuth=math.radians(45.0),
         elevation=0.5,
         color=(0.15, 0.4, 1.0),
         brightness=1.6,
