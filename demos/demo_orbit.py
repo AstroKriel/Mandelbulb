@@ -16,6 +16,7 @@ from pathlib import Path
 
 ## personal
 from hlidskjalf.scene_types import OrbitalCamera
+from hlidskjalf.scenes.surfaces.light_types import LightSource
 from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
@@ -37,7 +38,7 @@ SAVE_TO_GALLERY: bool = False
 OUTPUT_DIR: Path = Path(__file__).parent.parent / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
 NUM_PIXELS: int = 400 if SAVE_TO_GALLERY else 200
 NUM_PASSES: int = 4 if SAVE_TO_GALLERY else 2
-NUM_FRAMES: int = 36 if SAVE_TO_GALLERY else 24
+NUM_FRAMES: int = 72 if SAVE_TO_GALLERY else 48
 ORBIT_SECONDS: float = 4.8
 ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     target=(0.0, 0.0, 0.0),
@@ -47,6 +48,21 @@ ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     field_of_view=math.radians(50.0),
     num_pixels_x=NUM_PIXELS,
     num_pixels_z=NUM_PIXELS,
+)
+## a quarter turn apart, so that both colours fall on the side that the orbit starts from; the far side is in shadow
+LIGHT_SOURCES: tuple[LightSource, ...] = (
+    LightSource(
+        azimuth=math.radians(-45.0),
+        elevation=0.5,
+        color=(1.0, 0.5, 0.15),
+        brightness=1.4,
+    ),
+    LightSource(
+        azimuth=math.radians(45.0),
+        elevation=0.5,
+        color=(0.15, 0.4, 1.0),
+        brightness=1.6,
+    ),
 )
 
 ##
@@ -58,7 +74,10 @@ def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
     manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
     last_orbital_camera = choose_view.show_scene(
-        MandelbulbScene(material=material_types.GOLD),
+        MandelbulbScene(
+            material=material_types.SILVER,  # gold would absorb most of the blue light
+            light_sources=LIGHT_SOURCES,
+        ),
         orbital_camera=ORBITAL_CAMERA,
         view=VIEW,
         output_dir=OUTPUT_DIR,
