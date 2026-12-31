@@ -10,6 +10,7 @@ import inspect
 import io
 import tempfile
 import unittest
+
 from pathlib import Path
 from unittest import mock
 
@@ -106,7 +107,11 @@ class TestRenderOrbit(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as temporary_dir,
             contextlib.chdir(temporary_dir),
-            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
+            mock.patch.multiple(
+                render_orbit,
+                NUM_PIXELS=8,
+                NUM_PASSES=1,
+            ),
         ):
             run_tool("--dry-run", "render-orbit", "--num-frames", "3")
             self.assertEqual(list(Path(temporary_dir).iterdir()), [])
@@ -123,7 +128,11 @@ class TestRenderOrbit(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as temporary_dir,
             contextlib.chdir(temporary_dir),
-            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
+            mock.patch.multiple(
+                render_orbit,
+                NUM_PIXELS=8,
+                NUM_PASSES=1,
+            ),
         ):
             for material_name in material_types.MATERIALS:
                 run_tool("render-orbit", "--material", material_name, "--num-frames", "1")

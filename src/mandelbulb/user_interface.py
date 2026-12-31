@@ -6,6 +6,7 @@
 
 ## stdlib
 import argparse
+
 from typing import ClassVar
 
 ## personal
@@ -40,7 +41,11 @@ def _convert_str_to_num_frames(
     text: str,
 ) -> int:
     ## `isdecimal` also rejects a minus sign and a decimal point
-    if not text.isdecimal() or int(text) == 0:
+    if text.isdecimal():
+        num_frames_is_valid = int(text) > 0
+    else:
+        num_frames_is_valid = False
+    if not num_frames_is_valid:
         raise argparse.ArgumentTypeError(f"number of frames must be a whole number above 0; got `{text}`.")
     return int(text)
 
@@ -80,7 +85,8 @@ COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
             cmds=[
                 manage_cli.Command(
                     name="view-scene",
-                    description="open a window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
+                    description=
+                    "open a window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
                     fn=view_scene.view_scene,
                     args=[_MATERIAL_ARG],
                 ),
@@ -92,7 +98,8 @@ COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
                         _MATERIAL_ARG,
                         cmd_args.NamedArgument(
                             long_arg_name="num-frames",
-                            description=f"how many frames to spread over the orbit (default: {render_orbit.DEFAULT_NUM_FRAMES})",
+                            description=
+                            f"how many frames to spread over the orbit (default: {render_orbit.DEFAULT_NUM_FRAMES})",
                             input_value_type=InputValueTypes.NUM_FRAMES,
                             default_value=render_orbit.DEFAULT_NUM_FRAMES,
                         ),
