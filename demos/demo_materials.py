@@ -73,13 +73,7 @@ def save_figure(
             "top": 1.0,
         },
     )
-    ax.imshow(
-        numpy.clip(
-            picture,
-            0.0,
-            1.0,
-        ),
-    )
+    ax.imshow(numpy.clip(picture, 0.0, 1.0))
     ax.axis("off")
     ax.text(
         LABEL_MARGIN,
