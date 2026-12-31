@@ -1,6 +1,6 @@
 ## { SCRIPT
 """
-Look at the Mandelbulb: save an animation that goes around it once, from its lit side to its shadowed side and back, save one picture, or explore it in a window.
+Look at the Mandelbulb: save an animation that goes around it once, from its orange side to its blue side and back, save one picture, or explore it in a window.
 
 Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the files are saved next to it. When the window closes, the script prints the view it was left at, to paste into `ORBITAL_CAMERA`. To make the animation in `gallery/`, keep the orbit and set `SAVE_TO_GALLERY`.
 """
@@ -16,6 +16,7 @@ from pathlib import Path
 
 ## personal
 from hlidskjalf.scene_types import OrbitalCamera
+from hlidskjalf.scenes.surfaces.light_types import LightSource
 from hlidskjalf.views import camera_info, choose_view
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
@@ -48,6 +49,21 @@ ORBITAL_CAMERA: OrbitalCamera = OrbitalCamera(
     num_pixels_x=NUM_PIXELS,
     num_pixels_z=NUM_PIXELS,
 )
+## on opposite sides, so that every view is lit, and the views in between show both colours
+LIGHT_SOURCES: tuple[LightSource, ...] = (
+    LightSource(
+        azimuth=math.radians(-50.0),
+        elevation=0.5,
+        color=(1.0, 0.5, 0.15),
+        brightness=1.4,
+    ),
+    LightSource(
+        azimuth=math.radians(130.0),
+        elevation=0.5,
+        color=(0.15, 0.4, 1.0),
+        brightness=1.6,
+    ),
+)
 
 ##
 ## === PROGRAM MAIN
@@ -58,7 +74,10 @@ def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
     manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
     last_orbital_camera = choose_view.show_scene(
-        MandelbulbScene(material=material_types.GOLD),
+        MandelbulbScene(
+            material=material_types.SILVER,  # gold would absorb most of the blue light
+            light_sources=LIGHT_SOURCES,
+        ),
         orbital_camera=ORBITAL_CAMERA,
         view=VIEW,
         output_dir=OUTPUT_DIR,
