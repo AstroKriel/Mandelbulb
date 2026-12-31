@@ -7,6 +7,7 @@
 ## third-party
 import numba
 import numpy
+
 from numpy.typing import NDArray
 
 ## personal

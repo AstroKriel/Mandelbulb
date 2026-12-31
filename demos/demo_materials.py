@@ -11,6 +11,7 @@ Run it with `uv run demos/demo_materials.py`; the figures are saved next to it. 
 
 ## stdlib
 import math
+
 from pathlib import Path
 
 ## third-party

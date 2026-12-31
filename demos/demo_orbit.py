@@ -11,6 +11,7 @@ Run it with `uv run demos/demo_orbit.py`; `VIEW` chooses what it does, and the f
 
 ## stdlib
 import math
+
 from pathlib import Path
 
 ## personal

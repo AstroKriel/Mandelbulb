@@ -6,6 +6,7 @@
 
 ## stdlib
 import argparse
+
 from typing import ClassVar
 
 ## personal
