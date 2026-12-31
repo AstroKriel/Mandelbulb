@@ -76,37 +76,43 @@ _MATERIAL_ARG = cmd_args.NamedArgument(
 ## === COMMAND TABLE
 ##
 
+_VIEW_SCENE_CMD = manage_cli.Command(
+    name="view-scene",
+    description=
+    "open a window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
+    fn=view_scene.view_scene,
+    args=[_MATERIAL_ARG],
+)
+
+_RENDER_ORBIT_CMD = manage_cli.Command(
+    name="render-orbit",
+    description="save frames from all the way around, in a folder inside the current one",
+    fn=render_orbit.render_orbit,
+    args=[
+        _MATERIAL_ARG,
+        cmd_args.NamedArgument(
+            long_arg_name="num-frames",
+            description=
+            f"how many frames to spread over the orbit (default: {render_orbit.DEFAULT_NUM_FRAMES})",
+            input_value_type=InputValueTypes.NUM_FRAMES,
+            default_value=render_orbit.DEFAULT_NUM_FRAMES,
+        ),
+    ],
+)
+
+_LOOKING_AT_THE_MANDELBULB_GROUP = manage_cli.CommandGroup(
+    title="Looking at the Mandelbulb",
+    cmds=[
+        _VIEW_SCENE_CMD,
+        _RENDER_ORBIT_CMD,
+    ],
+)
+
 COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
     name="mandelbulb",
     description="render the Mandelbulb fractal, and move around it",
     cmd_groups=[
-        manage_cli.CommandGroup(
-            title="Looking at the Mandelbulb",
-            cmds=[
-                manage_cli.Command(
-                    name="view-scene",
-                    description=
-                    "open a window; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
-                    fn=view_scene.view_scene,
-                    args=[_MATERIAL_ARG],
-                ),
-                manage_cli.Command(
-                    name="render-orbit",
-                    description="save frames from all the way around, in a folder inside the current one",
-                    fn=render_orbit.render_orbit,
-                    args=[
-                        _MATERIAL_ARG,
-                        cmd_args.NamedArgument(
-                            long_arg_name="num-frames",
-                            description=
-                            f"how many frames to spread over the orbit (default: {render_orbit.DEFAULT_NUM_FRAMES})",
-                            input_value_type=InputValueTypes.NUM_FRAMES,
-                            default_value=render_orbit.DEFAULT_NUM_FRAMES,
-                        ),
-                    ],
-                ),
-            ],
-        ),
+        _LOOKING_AT_THE_MANDELBULB_GROUP,
     ],
 )
 
