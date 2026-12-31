@@ -69,10 +69,7 @@ def compute_glow_strength(
     power: float,
 ) -> float:
     """Compute how strongly a point glows, from 0 to 1."""
-    center_closeness, _, _ = trace_orbits.compute_orbit_closeness(
-        (position_x, position_y, position_z),
-        power,
-    )
+    center_closeness, _, _ = trace_orbits.compute_orbit_closeness((position_x, position_y, position_z), power)
     return center_closeness**GLOW_EXPONENT
 
 

@@ -59,10 +59,7 @@ def view_scene(
         num_passes=NUM_PASSES,
         show_camera_info=SHOW_CAMERA_INFO,
     )
-    manage_log.log_outcome(
-        "closed the window",
-        status=manage_log.OutcomeStatus.SUCCESS,
-    )
+    manage_log.log_outcome("closed the window", status=manage_log.OutcomeStatus.SUCCESS)
 
 
 ## } MODULE

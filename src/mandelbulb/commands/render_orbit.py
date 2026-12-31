@@ -83,10 +83,7 @@ def render_orbit(
         num_pixels_x=NUM_PIXELS,
         num_pixels_z=NUM_PIXELS,
     )
-    orbit_cameras = move_camera.create_orbit_cameras(
-        first_orbital_camera,
-        num_frames=num_frames,
-    )
+    orbit_cameras = move_camera.create_orbit_cameras(first_orbital_camera, num_frames=num_frames)
     for frame_index, orbital_camera in enumerate(orbit_cameras):
         file_path = output_dir / f"mandelbulb_{frame_index:04d}.png"
         manage_shell.run_fn(
@@ -99,10 +96,7 @@ def render_orbit(
             purpose=f"render frame {frame_index + 1} of {num_frames}",
             items={"file": file_path.name},
         )
-    manage_log.log_outcome(
-        "saved the frames",
-        status=manage_log.OutcomeStatus.SUCCESS,
-    )
+    manage_log.log_outcome("saved the frames", status=manage_log.OutcomeStatus.SUCCESS)
 
 
 ## } MODULE

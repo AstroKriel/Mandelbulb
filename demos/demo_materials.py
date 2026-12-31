@@ -104,10 +104,7 @@ def main() -> None:
             label=material_name,
             figure_path=figure_path,
         )
-        manage_log.log_outcome(
-            f"saved {figure_path}",
-            status=manage_log.OutcomeStatus.SUCCESS,
-        )
+        manage_log.log_outcome(f"saved {figure_path}", status=manage_log.OutcomeStatus.SUCCESS)
 
 
 ##
