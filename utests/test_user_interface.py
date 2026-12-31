@@ -58,6 +58,15 @@ class TestCommandTable(unittest.TestCase):
             fn_param_names = set(inspect.signature(cmd.fn).parameters)
             self.assertEqual(fn_param_names, {_arg.param_name for _arg in cmd.args}, cmd.name)
 
+    def test_every_cmd_is_in_a_group(
+        self,
+    ) -> None:
+        listed_cmds = user_interface.COMMAND_LINE_TOOL.all_cmds
+        module_values: list[object] = list(vars(user_interface).values())
+        for value in module_values:
+            if isinstance(value, manage_cli.Command):
+                self.assertIn(value, listed_cmds, value.name)
+
     def test_help_lists_every_material(
         self,
     ) -> None:
