@@ -41,7 +41,11 @@ def _convert_str_to_num_frames(
     text: str,
 ) -> int:
     ## `isdecimal` also rejects a minus sign and a decimal point
-    if not text.isdecimal() or int(text) == 0:
+    if text.isdecimal():
+        num_frames_is_valid = int(text) > 0
+    else:
+        num_frames_is_valid = False
+    if not num_frames_is_valid:
         raise argparse.ArgumentTypeError(f"number of frames must be a whole number above 0; got `{text}`.")
     return int(text)
 
