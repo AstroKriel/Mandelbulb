@@ -67,7 +67,7 @@ class MandelbulbScene:
 
     power: float = 8.0
     material: MandelbulbMaterial = MandelbulbMaterial()
-    light_sources: Sequence[LightSource] = (LightSource(),)
+    light_sources: Sequence[LightSource] = (LightSource(), )
     lighting: Lighting = DEFAULT_LIGHTING
     backdrop: Backdrop = DEFAULT_BACKDROP
     hit_tolerance: float = 5e-4
@@ -95,13 +95,13 @@ class MandelbulbScene:
         )
         surface = Surface(
             signed_distance_fn=estimate_distances.estimate_distance,
-            signed_distance_params=(self.power,),
+            signed_distance_params=(self.power, ),
             bounding_ball=BOUNDING_BALL,
             material=self.material,
             color_fn=color_surface.compute_surface_color,
             color_params=(self.power, palette_colors),
             glow_fn=color_surface.compute_glow_strength,
-            glow_params=(self.power,),
+            glow_params=(self.power, ),
         )
         return SurfaceScene(
             surfaces=[surface],

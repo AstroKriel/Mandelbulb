@@ -204,7 +204,17 @@ class TestMandelbulbScene(unittest.TestCase):
         )
         self.assertTrue(numpy.all(film_colors <= bare_colors))
         ## white light comes back coloured
-        self.assertGreater(float(numpy.max(numpy.ptp(film_colors, axis=1))), 0.1)
+        self.assertGreater(
+            float(
+                numpy.max(
+                    numpy.ptp(
+                        film_colors,
+                        axis=1,
+                    ),
+                ),
+            ),
+            0.1,
+        )
 
     def test_only_full_gloss_is_free_of_noise(
         self,

@@ -32,9 +32,9 @@ def run_tool(
     output = io.StringIO()
     manage_log.set_log_file_path(log_file_path=None)
     with (
-        contextlib.redirect_stdout(output),
-        contextlib.redirect_stderr(output),
-        contextlib.suppress(SystemExit),
+            contextlib.redirect_stdout(output),
+            contextlib.redirect_stderr(output),
+            contextlib.suppress(SystemExit),
     ):
         manage_cli.run_cli(
             command_line_tool=user_interface.COMMAND_LINE_TOOL,
@@ -104,9 +104,13 @@ class TestRenderOrbit(unittest.TestCase):
         self,
     ) -> None:
         with (
-            tempfile.TemporaryDirectory() as temporary_dir,
-            contextlib.chdir(temporary_dir),
-            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
+                tempfile.TemporaryDirectory() as temporary_dir,
+                contextlib.chdir(temporary_dir),
+                mock.patch.multiple(
+                    render_orbit,
+                    NUM_PIXELS=8,
+                    NUM_PASSES=1,
+                ),
         ):
             run_tool("--dry-run", "render-orbit", "--num-frames", "3")
             self.assertEqual(list(Path(temporary_dir).iterdir()), [])
@@ -121,9 +125,13 @@ class TestRenderOrbit(unittest.TestCase):
         self,
     ) -> None:
         with (
-            tempfile.TemporaryDirectory() as temporary_dir,
-            contextlib.chdir(temporary_dir),
-            mock.patch.multiple(render_orbit, NUM_PIXELS=8, NUM_PASSES=1),
+                tempfile.TemporaryDirectory() as temporary_dir,
+                contextlib.chdir(temporary_dir),
+                mock.patch.multiple(
+                    render_orbit,
+                    NUM_PIXELS=8,
+                    NUM_PASSES=1,
+                ),
         ):
             for material_name in material_types.MATERIALS:
                 run_tool("render-orbit", "--material", material_name, "--num-frames", "1")

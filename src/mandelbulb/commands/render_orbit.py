@@ -38,7 +38,9 @@ def get_material_name(
     for material_name, named_material in material_types.MATERIALS.items():
         if material == named_material:
             return material_name
-    raise ValueError("`material` must be one of the ready-made materials, since its name is part of the folder name.")
+    raise ValueError(
+        "`material` must be one of the ready-made materials, since its name is part of the folder name.",
+    )
 
 
 def render_and_save_frame(
