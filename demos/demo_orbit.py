@@ -17,7 +17,11 @@ from pathlib import Path
 ## personal
 from hlidskjalf.scene_types import OrbitalCamera
 from hlidskjalf.scenes.surfaces.light_types import LightSource
-from hlidskjalf.views import camera_info, choose_view
+from hlidskjalf.views import (
+    camera_info,
+    choose_view,
+    window_controls,
+)
 from hlidskjalf.views.choose_view import Views
 from huginn import manage_log
 
@@ -72,7 +76,12 @@ LIGHT_SOURCES: tuple[LightSource, ...] = (
 
 def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
-    manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
+    if VIEW is Views.INTERACTIVE:
+        manage_log.log_task("opening window: Mandelbulb")
+        manage_log.log_note("controls", items=window_controls.describe_controls())
+        manage_log.log_note("window is black while the rendering code compiles")
+    else:
+        manage_log.log_task(f"rendering {VIEW.value}: Mandelbulb")
     last_orbital_camera = choose_view.show_scene(
         MandelbulbScene(
             material=material_types.COPPER,
@@ -88,12 +97,20 @@ def main() -> None:
         orbit_seconds=ORBIT_SECONDS,
     )
     if VIEW is Views.INTERACTIVE:
-        manage_log.log_note("to save this view, paste these lines into `ORBITAL_CAMERA`, and change `VIEW`:")
+        manage_log.log_outcome("window closed", status=manage_log.OutcomeStatus.SUCCESS)
+        manage_log.log_note("to save this view, change `VIEW` and paste these lines into `ORBITAL_CAMERA`")
         manage_log.log_return(camera_info.format_camera_lines(last_orbital_camera))
     else:
         manage_log.log_outcome(
-            f"saved the {VIEW.value} in {OUTPUT_DIR}",
+            f"rendered {VIEW.value}: Mandelbulb",
             status=manage_log.OutcomeStatus.SUCCESS,
+            items={
+                "file": choose_view.create_view_path(
+                    view=VIEW,
+                    output_dir=OUTPUT_DIR,
+                    scene_name="mandelbulb",
+                ),
+            },
         )
 
 
