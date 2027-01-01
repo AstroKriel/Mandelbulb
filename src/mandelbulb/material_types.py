@@ -120,17 +120,6 @@ SILVER: MulticoloredMaterial = MulticoloredMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-PORCELAIN: MulticoloredMaterial = MulticoloredMaterial(
-    palette=Palette(
-        base_color=(0.98, 0.97, 0.94),
-        meridian_color=(0.96, 0.95, 0.93),
-        equator_color=(1.0, 0.99, 0.97),
-        center_color=(0.80, 0.85, 0.94),
-    ),
-    glossiness=0.95,
-    highlight_strength=0.5,
-    reflected_fraction=0.15,
-)
 OBSIDIAN: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.06, 0.06, 0.07),
@@ -154,30 +143,6 @@ LAVA: MulticoloredMaterial = MulticoloredMaterial(
     reflected_fraction=0.0,
     glow_color=(5.0, 1.2, 0.15),
 )
-SOAP_FILM: MulticoloredMaterial = MulticoloredMaterial(
-    palette=Palette(
-        base_color=(0.95, 0.95, 0.95),
-        meridian_color=(0.95, 0.95, 0.95),
-        equator_color=(0.95, 0.95, 0.95),
-        center_color=(0.95, 0.95, 0.95),
-    ),
-    glossiness=0.95,
-    highlight_strength=0.6,
-    reflected_fraction=0.3,
-    film_thickness=700.0,
-)
-BEETLE_SHELL: MulticoloredMaterial = MulticoloredMaterial(
-    palette=Palette(
-        base_color=(0.75, 0.75, 0.75),
-        meridian_color=(0.70, 0.70, 0.70),
-        equator_color=(0.85, 0.85, 0.85),
-        center_color=(0.35, 0.35, 0.35),
-    ),
-    glossiness=0.85,
-    highlight_strength=1.5,
-    reflected_fraction=0.3,
-    film_thickness=310.0,
-)
 
 MATERIALS: dict[str, MulticoloredMaterial] = {
     "plain": PLAIN,
@@ -185,11 +150,8 @@ MATERIALS: dict[str, MulticoloredMaterial] = {
     "coral": CORAL,
     "copper": COPPER,
     "silver": SILVER,
-    "porcelain": PORCELAIN,
     "obsidian": OBSIDIAN,
     "lava": LAVA,
-    "soap_film": SOAP_FILM,
-    "beetle_shell": BEETLE_SHELL,
 }
 
 ## } MODULE
