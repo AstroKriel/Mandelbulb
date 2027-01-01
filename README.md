@@ -51,7 +51,7 @@ Add it to `MATERIALS` in `src/mandelbulb/material_types.py`, and both commands w
 ```python
 import dataclasses
 
-SATIN_GOLD: MandelbulbMaterial = dataclasses.replace(GOLD, glossiness=0.4)
+SATIN_GOLD: MulticoloredMaterial = dataclasses.replace(GOLD, glossiness=0.4)
 ```
 
 ---
