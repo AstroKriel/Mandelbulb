@@ -36,7 +36,7 @@ SAVE_TO_GALLERY: bool = False
 OUTPUT_DIR: Path = Path(__file__).parent.parent / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
 NUM_PIXELS: int = 600 if SAVE_TO_GALLERY else 300
 NUM_PASSES: int = 12 if SAVE_TO_GALLERY else 4
-MATERIAL_NAMES: tuple[str, ...] = ("silver", "coral", "copper")
+MATERIAL_NAMES: tuple[str, ...] = ("silver", "coral", "obsidian")
 DOTS_PER_INCH: int = 100
 ## as a fraction of the width of the figure
 LABEL_HEIGHT: float = 0.07
