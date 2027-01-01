@@ -55,13 +55,13 @@ LIGHT_SOURCES: tuple[LightSource, ...] = (
         azimuth=math.radians(-45.0),
         elevation=0.5,
         color=(1.0, 0.08, 0.05),
-        brightness=1.5,
+        brightness=1.1,
     ),
     LightSource(
         azimuth=math.radians(45.0),
         elevation=0.5,
         color=(0.08, 0.2, 1.0),
-        brightness=4.5,  # copper absorbs most of the blue light
+        brightness=3.2,  # copper absorbs most of the blue light
     ),
 )
 
