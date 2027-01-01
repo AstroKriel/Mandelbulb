@@ -54,7 +54,7 @@ LIGHT_SOURCES: tuple[LightSource, ...] = (
     LightSource(
         azimuth=math.radians(-45.0),
         elevation=0.5,
-        color=(1.0, 0.08, 0.05),
+        color=(1.0, 0.46, 0.08),
         brightness=1.1,
     ),
     LightSource(
