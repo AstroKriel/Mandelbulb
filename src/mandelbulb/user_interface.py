@@ -86,7 +86,7 @@ _VIEW_SCENE_CMD = manage_cli.Command(
 
 _RENDER_ORBIT_CMD = manage_cli.Command(
     name="render-orbit",
-    description="save frames from all the way around, in a folder inside the current one",
+    description="save frames from all the way around, in `figures/mandelbulb_orbit/` of this repository",
     fn=render_orbit.render_orbit,
     args=[
         _MATERIAL_ARG,
