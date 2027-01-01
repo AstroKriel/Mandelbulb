@@ -34,7 +34,7 @@ uv sync
 uv run mandelbulb view-scene --material lava
 ```
 
-Drag to rotate, drag with the right button or use the arrow keys to pan, scroll to zoom, press R to go back to the first view, and press escape to stop. The window can be resized without drawing more pixels. The materials are `gold` (the default), `plain`, `coral`, `copper`, `silver`, `obsidian` and `lava`.
+Drag to rotate, drag with the right button or use the arrow keys to pan, scroll to zoom, press R to go back to the first view, press P to show or hide performance stats, and press escape to stop. The window can be resized without drawing more pixels. The materials are `gold` (the default), `plain`, `coral`, `copper`, `silver`, `obsidian` and `lava`.
 
 ### Saving frames
 
