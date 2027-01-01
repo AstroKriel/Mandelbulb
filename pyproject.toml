@@ -16,7 +16,7 @@ dependencies = [
 mandelbulb = "mandelbulb.user_interface:main"
 
 [tool.uv.sources]
-hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "bc3bf80eb612b2cb8479fe6f6546671a0e59521a" }
+hlidskjalf = { git = "https://github.com/AstroKriel/SceneRenderer.git", rev = "6e6d5204076666727269dd91695f6f85a83064c3" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 [build-system]
