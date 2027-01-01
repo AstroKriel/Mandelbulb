@@ -3,13 +3,13 @@
 The Mandelbulb is a three-dimensional fractal with detail at every scale, so there is no simple formula for where a ray of light meets its surface. This project estimates how far away the surface is, and [`hlidskjalf`](https://github.com/AstroKriel/SceneRenderer) marches each ray forward by that distance until it arrives, then adds shadows, reflections and a choice of materials. You can explore the fractal in a window, or save frames from all the way around it.
 
 <p align="center">
-  <img src="./gallery/mandelbulb_orbit.gif" width="60%" alt="The Mandelbulb in silver, lit by an orange and a blue light, seen from all the way around">
+  <img src="./gallery/mandelbulb_orbit.gif" width="60%" alt="The Mandelbulb in copper, lit by a red and a blue light, seen from all the way around">
 </p>
 
 <p align="center">
   <a href="./gallery/mandelbulb-material=silver.png"><img src="./gallery/mandelbulb-material=silver.png" width="32%" alt="The Mandelbulb in silver"></a>
   <a href="./gallery/mandelbulb-material=coral.png"><img src="./gallery/mandelbulb-material=coral.png" width="32%" alt="The Mandelbulb in coral"></a>
-  <a href="./gallery/mandelbulb-material=copper.png"><img src="./gallery/mandelbulb-material=copper.png" width="32%" alt="The Mandelbulb in copper"></a>
+  <a href="./gallery/mandelbulb-material=obsidian.png"><img src="./gallery/mandelbulb-material=obsidian.png" width="32%" alt="The Mandelbulb in obsidian"></a>
 </p>
 
 ---
@@ -46,13 +46,23 @@ This saves frames from all the way around the fractal, in a folder inside the cu
 
 ### Making your own material
 
-Add it to `MATERIALS` in `src/mandelbulb/material_types.py`, and both commands will accept it:
+A material has four colours that blend over the fractal, and settings for how it reflects light. Obsidian, for example, is nearly black, and gets its look from sharp highlights and strong reflections:
 
 ```python
-import dataclasses
-
-SATIN_GOLD: MulticoloredMaterial = dataclasses.replace(GOLD, glossiness=0.4)
+OBSIDIAN: MulticoloredMaterial = MulticoloredMaterial(
+    palette=Palette(
+        base_color=(0.06, 0.06, 0.07),
+        meridian_color=(0.05, 0.05, 0.06),
+        equator_color=(0.10, 0.08, 0.11),
+        center_color=(0.02, 0.02, 0.03),
+    ),
+    glossiness=0.85,
+    highlight_strength=1.5,
+    reflected_fraction=0.5,
+)
 ```
+
+Define yours next to it in `src/mandelbulb/material_types.py`, and add it to `MATERIALS` there; both commands will then accept its name. To change only part of a material, start from an existing one, as in `dataclasses.replace(GOLD, glossiness=0.4)`.
 
 ---
 
