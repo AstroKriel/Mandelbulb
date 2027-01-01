@@ -54,14 +54,14 @@ LIGHT_SOURCES: tuple[LightSource, ...] = (
     LightSource(
         azimuth=math.radians(-45.0),
         elevation=0.5,
-        color=(1.0, 0.5, 0.15),
-        brightness=1.4,
+        color=(1.0, 0.08, 0.05),
+        brightness=1.1,
     ),
     LightSource(
         azimuth=math.radians(45.0),
         elevation=0.5,
-        color=(0.15, 0.4, 1.0),
-        brightness=1.6,
+        color=(0.08, 0.2, 1.0),
+        brightness=3.2,  # copper absorbs most of the blue light
     ),
 )
 
@@ -75,7 +75,7 @@ def main() -> None:
     manage_log.log_task(f"showing the Mandelbulb; view: {VIEW.value}")
     last_orbital_camera = choose_view.show_scene(
         MandelbulbScene(
-            material=material_types.SILVER,  # gold would absorb most of the blue light
+            material=material_types.COPPER,
             light_sources=LIGHT_SOURCES,
         ),
         orbital_camera=ORBITAL_CAMERA,
