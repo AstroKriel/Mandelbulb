@@ -34,7 +34,7 @@ uv sync
 uv run mandelbulb view-scene --material lava
 ```
 
-Drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop. The materials are `gold` (the default), `plain`, `coral`, `copper`, `silver`, `porcelain`, `obsidian`, `lava`, `soap_film` and `beetle_shell`.
+Drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop. The materials are `gold` (the default), `plain`, `coral`, `copper`, `silver`, `obsidian` and `lava`.
 
 ### Saving frames
 
