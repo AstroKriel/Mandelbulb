@@ -54,7 +54,7 @@ WHITE: Palette = Palette(
 
 
 @dataclass(frozen=True)
-class MulticolorMaterial(Material):
+class MulticoloredMaterial(Material):
     """
     A material whose colour varies over the fractal, as `palette` says; its glow is strongest in the crevices between bulbs.
 
@@ -72,8 +72,8 @@ class MulticolorMaterial(Material):
 ##
 
 ## the colours are chosen by eye
-PLAIN: MulticolorMaterial = MulticolorMaterial()
-GOLD: MulticolorMaterial = MulticolorMaterial(
+PLAIN: MulticoloredMaterial = MulticoloredMaterial()
+GOLD: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(1.0, 0.72, 0.28),
         meridian_color=(0.95, 0.52, 0.16),
@@ -85,7 +85,7 @@ GOLD: MulticolorMaterial = MulticolorMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-CORAL: MulticolorMaterial = MulticolorMaterial(
+CORAL: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.96, 0.45, 0.36),
         meridian_color=(0.98, 0.72, 0.52),
@@ -96,7 +96,7 @@ CORAL: MulticolorMaterial = MulticolorMaterial(
     highlight_strength=0.4,
     reflected_fraction=0.25,
 )
-COPPER: MulticolorMaterial = MulticolorMaterial(
+COPPER: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(1.0, 0.56, 0.36),
         meridian_color=(0.94, 0.42, 0.24),
@@ -108,7 +108,7 @@ COPPER: MulticolorMaterial = MulticolorMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-SILVER: MulticolorMaterial = MulticolorMaterial(
+SILVER: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.93, 0.93, 0.95),
         meridian_color=(0.78, 0.80, 0.85),
@@ -120,7 +120,7 @@ SILVER: MulticolorMaterial = MulticolorMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-PORCELAIN: MulticolorMaterial = MulticolorMaterial(
+PORCELAIN: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.98, 0.97, 0.94),
         meridian_color=(0.96, 0.95, 0.93),
@@ -131,7 +131,7 @@ PORCELAIN: MulticolorMaterial = MulticolorMaterial(
     highlight_strength=0.5,
     reflected_fraction=0.15,
 )
-OBSIDIAN: MulticolorMaterial = MulticolorMaterial(
+OBSIDIAN: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.06, 0.06, 0.07),
         meridian_color=(0.05, 0.05, 0.06),
@@ -142,7 +142,7 @@ OBSIDIAN: MulticolorMaterial = MulticolorMaterial(
     highlight_strength=1.5,
     reflected_fraction=0.5,
 )
-LAVA: MulticolorMaterial = MulticolorMaterial(
+LAVA: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.20, 0.16, 0.15),
         meridian_color=(0.16, 0.13, 0.12),
@@ -154,7 +154,7 @@ LAVA: MulticolorMaterial = MulticolorMaterial(
     reflected_fraction=0.0,
     glow_color=(5.0, 1.2, 0.15),
 )
-SOAP_FILM: MulticolorMaterial = MulticolorMaterial(
+SOAP_FILM: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.95, 0.95, 0.95),
         meridian_color=(0.95, 0.95, 0.95),
@@ -166,7 +166,7 @@ SOAP_FILM: MulticolorMaterial = MulticolorMaterial(
     reflected_fraction=0.3,
     film_thickness=700.0,
 )
-BEETLE_SHELL: MulticolorMaterial = MulticolorMaterial(
+BEETLE_SHELL: MulticoloredMaterial = MulticoloredMaterial(
     palette=Palette(
         base_color=(0.75, 0.75, 0.75),
         meridian_color=(0.70, 0.70, 0.70),
@@ -179,7 +179,7 @@ BEETLE_SHELL: MulticolorMaterial = MulticolorMaterial(
     film_thickness=310.0,
 )
 
-MATERIALS: dict[str, MulticolorMaterial] = {
+MATERIALS: dict[str, MulticoloredMaterial] = {
     "plain": PLAIN,
     "gold": GOLD,
     "coral": CORAL,

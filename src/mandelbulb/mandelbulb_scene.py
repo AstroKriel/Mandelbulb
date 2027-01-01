@@ -21,7 +21,7 @@ from hlidskjalf.scenes.surfaces.surface_types import Surface
 
 ## local
 from mandelbulb import color_surface, estimate_distances
-from mandelbulb.material_types import MulticolorMaterial
+from mandelbulb.material_types import MulticoloredMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -66,7 +66,7 @@ class MandelbulbScene:
     """
 
     power: float = 8.0
-    material: MulticolorMaterial = MulticolorMaterial()
+    material: MulticoloredMaterial = MulticoloredMaterial()
     light_sources: Sequence[LightSource] = (LightSource(), )
     lighting: Lighting = DEFAULT_LIGHTING
     backdrop: Backdrop = DEFAULT_BACKDROP
