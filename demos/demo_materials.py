@@ -92,7 +92,7 @@ def save_figure(
 def main() -> None:
     manage_log.set_log_file_path(log_file_path=None)
     for material_name in MATERIAL_NAMES:
-        manage_log.log_task(f"rendering {material_name}")
+        manage_log.log_task(f"rendering material: {material_name}")
         picture = render_pictures.render_picture(
             MandelbulbScene(material=material_types.MATERIALS[material_name]),
             orbital_camera=ORBITAL_CAMERA,
@@ -104,7 +104,11 @@ def main() -> None:
             label=material_name,
             figure_path=figure_path,
         )
-        manage_log.log_outcome(f"saved {figure_path}", status=manage_log.OutcomeStatus.SUCCESS)
+        manage_log.log_outcome(
+            f"rendered material: {material_name}",
+            status=manage_log.OutcomeStatus.SUCCESS,
+            items={"file": figure_path},
+        )
 
 
 ##

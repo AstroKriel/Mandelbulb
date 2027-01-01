@@ -72,7 +72,7 @@ def render_orbit(
     """
     material_name = get_material_name(material)
     output_dir = Path.cwd() / f"mandelbulb_orbit-material={material_name}-num_frames={num_frames}"
-    manage_log.log_task(f"rendering {num_frames} frames around the Mandelbulb, in {output_dir}")
+    manage_log.log_task(f"rendering {num_frames} frames")
     scene = MandelbulbScene(material=material)
     first_orbital_camera = OrbitalCamera(
         target=(0.0, 0.0, 0.0),
@@ -93,10 +93,14 @@ def render_orbit(
                 "orbital_camera": orbital_camera,
                 "file_path": file_path,
             },
-            purpose=f"render frame {frame_index + 1} of {num_frames}",
+            purpose=f"rendering frame {frame_index + 1} of {num_frames}",
             items={"file": file_path.name},
         )
-    manage_log.log_outcome("saved the frames", status=manage_log.OutcomeStatus.SUCCESS)
+    manage_log.log_outcome(
+        f"rendered {num_frames} frames",
+        status=manage_log.OutcomeStatus.SUCCESS,
+        items={"folder": output_dir},
+    )
 
 
 ## } MODULE
