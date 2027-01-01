@@ -79,7 +79,7 @@ _MATERIAL_ARG = cmd_args.NamedArgument(
 _VIEW_SCENE_CMD = manage_cli.Command(
     name="view-scene",
     description=
-    "open a window; drag to rotate, drag with the right button or use the arrow keys to pan, scroll to zoom, press R to go back to the first view, and press escape to stop",
+    "open a window; drag to rotate, drag with the right button or use the arrow keys to pan, scroll to zoom, press R to go back to the first view, press P to show or hide performance stats, and press escape to stop",
     fn=view_scene.view_scene,
     args=[_MATERIAL_ARG],
 )
