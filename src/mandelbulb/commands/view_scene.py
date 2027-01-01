@@ -39,7 +39,7 @@ def view_scene(
 ) -> None:
     """Open a window on the Mandelbulb, and wait until it is closed."""
     manage_log.log_task(
-        "opening the Mandelbulb; drag to rotate, drag with the right button to pan, scroll to zoom, and press escape to stop",
+        "opening the Mandelbulb; drag to rotate, drag with the right button or use the arrow keys to pan, scroll to zoom, press R to go back to the first view, and press escape to stop",
     )
     manage_log.log_note("the first picture takes a while, because the loops compile first")
     choose_view.show_scene(
