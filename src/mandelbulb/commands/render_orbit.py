@@ -17,7 +17,7 @@ from huginn import manage_log, manage_shell
 ## local
 from mandelbulb import material_types
 from mandelbulb.mandelbulb_scene import MandelbulbScene
-from mandelbulb.material_types import MandelbulbMaterial
+from mandelbulb.material_types import MulticolorMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -34,7 +34,7 @@ NUM_PASSES: int = 16
 
 
 def get_material_name(
-    material: MandelbulbMaterial,
+    material: MulticolorMaterial,
 ) -> str:
     for material_name, named_material in material_types.MATERIALS.items():
         if material == named_material:
@@ -62,7 +62,7 @@ def render_and_save_frame(
 
 def render_orbit(
     *,
-    material: MandelbulbMaterial,
+    material: MulticolorMaterial,
     num_frames: int,
 ) -> None:
     """

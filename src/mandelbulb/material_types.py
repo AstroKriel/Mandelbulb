@@ -54,7 +54,7 @@ WHITE: Palette = Palette(
 
 
 @dataclass(frozen=True)
-class MandelbulbMaterial(Material):
+class MulticolorMaterial(Material):
     """
     A material whose colour varies over the fractal, as `palette` says; its glow is strongest in the crevices between bulbs.
 
@@ -72,8 +72,8 @@ class MandelbulbMaterial(Material):
 ##
 
 ## the colours are chosen by eye
-PLAIN: MandelbulbMaterial = MandelbulbMaterial()
-GOLD: MandelbulbMaterial = MandelbulbMaterial(
+PLAIN: MulticolorMaterial = MulticolorMaterial()
+GOLD: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(1.0, 0.72, 0.28),
         meridian_color=(0.95, 0.52, 0.16),
@@ -85,7 +85,7 @@ GOLD: MandelbulbMaterial = MandelbulbMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-CORAL: MandelbulbMaterial = MandelbulbMaterial(
+CORAL: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.96, 0.45, 0.36),
         meridian_color=(0.98, 0.72, 0.52),
@@ -96,7 +96,7 @@ CORAL: MandelbulbMaterial = MandelbulbMaterial(
     highlight_strength=0.4,
     reflected_fraction=0.25,
 )
-COPPER: MandelbulbMaterial = MandelbulbMaterial(
+COPPER: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(1.0, 0.56, 0.36),
         meridian_color=(0.94, 0.42, 0.24),
@@ -108,7 +108,7 @@ COPPER: MandelbulbMaterial = MandelbulbMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-SILVER: MandelbulbMaterial = MandelbulbMaterial(
+SILVER: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.93, 0.93, 0.95),
         meridian_color=(0.78, 0.80, 0.85),
@@ -120,7 +120,7 @@ SILVER: MandelbulbMaterial = MandelbulbMaterial(
     reflected_fraction=0.35,
     metalness=1.0,
 )
-PORCELAIN: MandelbulbMaterial = MandelbulbMaterial(
+PORCELAIN: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.98, 0.97, 0.94),
         meridian_color=(0.96, 0.95, 0.93),
@@ -131,7 +131,7 @@ PORCELAIN: MandelbulbMaterial = MandelbulbMaterial(
     highlight_strength=0.5,
     reflected_fraction=0.15,
 )
-OBSIDIAN: MandelbulbMaterial = MandelbulbMaterial(
+OBSIDIAN: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.06, 0.06, 0.07),
         meridian_color=(0.05, 0.05, 0.06),
@@ -142,7 +142,7 @@ OBSIDIAN: MandelbulbMaterial = MandelbulbMaterial(
     highlight_strength=1.5,
     reflected_fraction=0.5,
 )
-LAVA: MandelbulbMaterial = MandelbulbMaterial(
+LAVA: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.20, 0.16, 0.15),
         meridian_color=(0.16, 0.13, 0.12),
@@ -154,7 +154,7 @@ LAVA: MandelbulbMaterial = MandelbulbMaterial(
     reflected_fraction=0.0,
     glow_color=(5.0, 1.2, 0.15),
 )
-SOAP_FILM: MandelbulbMaterial = MandelbulbMaterial(
+SOAP_FILM: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.95, 0.95, 0.95),
         meridian_color=(0.95, 0.95, 0.95),
@@ -166,7 +166,7 @@ SOAP_FILM: MandelbulbMaterial = MandelbulbMaterial(
     reflected_fraction=0.3,
     film_thickness=700.0,
 )
-BEETLE_SHELL: MandelbulbMaterial = MandelbulbMaterial(
+BEETLE_SHELL: MulticolorMaterial = MulticolorMaterial(
     palette=Palette(
         base_color=(0.75, 0.75, 0.75),
         meridian_color=(0.70, 0.70, 0.70),
@@ -179,7 +179,7 @@ BEETLE_SHELL: MandelbulbMaterial = MandelbulbMaterial(
     film_thickness=310.0,
 )
 
-MATERIALS: dict[str, MandelbulbMaterial] = {
+MATERIALS: dict[str, MulticolorMaterial] = {
     "plain": PLAIN,
     "gold": GOLD,
     "coral": CORAL,

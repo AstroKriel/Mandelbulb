@@ -17,7 +17,7 @@ from huginn import manage_log
 
 ## local
 from mandelbulb import mandelbulb_scene
-from mandelbulb.material_types import MandelbulbMaterial
+from mandelbulb.material_types import MulticolorMaterial
 
 ##
 ## === GLOBAL PARAMS
@@ -35,7 +35,7 @@ SHOW_CAMERA_INFO: bool = False
 
 def view_scene(
     *,
-    material: MandelbulbMaterial,
+    material: MulticolorMaterial,
 ) -> None:
     """Open a window on the Mandelbulb, and wait until it is closed."""
     manage_log.log_task(

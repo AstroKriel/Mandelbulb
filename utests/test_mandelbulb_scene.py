@@ -19,7 +19,7 @@ from hlidskjalf.scenes.surfaces.light_types import Lighting, LightSource
 
 ## local
 from mandelbulb import mandelbulb_scene
-from mandelbulb.material_types import MandelbulbMaterial, Palette
+from mandelbulb.material_types import MulticolorMaterial, Palette
 
 ##
 ## === GLOBAL PARAMS
@@ -95,7 +95,7 @@ class TestMandelbulbScene(unittest.TestCase):
             dark_color, bright_color = (
                 compute_color_at_center(
                     mandelbulb_scene.MandelbulbScene(
-                        material=MandelbulbMaterial(reflected_fraction=reflected_fraction),
+                        material=MulticolorMaterial(reflected_fraction=reflected_fraction),
                         backdrop=backdrop,
                     ),
                 )[0, 0] for backdrop in (dark_backdrop, bright_backdrop)
@@ -107,7 +107,7 @@ class TestMandelbulbScene(unittest.TestCase):
     ) -> None:
         ambient_color = compute_color_at_center(
             mandelbulb_scene.MandelbulbScene(
-                material=MandelbulbMaterial(highlight_strength=0.0),
+                material=MulticolorMaterial(highlight_strength=0.0),
                 light_sources=[],
                 lighting=Lighting(),
             ),
@@ -152,7 +152,7 @@ class TestMandelbulbScene(unittest.TestCase):
             matte_color, shiny_color = (
                 compute_color_at_center(
                     mandelbulb_scene.MandelbulbScene(
-                        material=MandelbulbMaterial(
+                        material=MulticolorMaterial(
                             palette=RED,
                             glossiness=0.0,
                             highlight_strength=highlight_strength,
@@ -173,7 +173,7 @@ class TestMandelbulbScene(unittest.TestCase):
         glow_color = (2.0, 1.0, 0.5)
         ray_colors = compute_colors_across(
             mandelbulb_scene.MandelbulbScene(
-                material=MandelbulbMaterial(
+                material=MulticolorMaterial(
                     highlight_strength=0.0,
                     glow_color=glow_color,
                 ),
@@ -196,7 +196,7 @@ class TestMandelbulbScene(unittest.TestCase):
         bare_colors, film_colors = (
             compute_colors_across(
                 mandelbulb_scene.MandelbulbScene(
-                    material=MandelbulbMaterial(film_thickness=film_thickness),
+                    material=MulticolorMaterial(film_thickness=film_thickness),
                     lighting=Lighting(max_reflections=0),
                     backdrop=BLACK_BACKDROP,
                 ),
@@ -211,7 +211,7 @@ class TestMandelbulbScene(unittest.TestCase):
     ) -> None:
         for glossiness, is_noisy in [(1.0, False), (0.5, True)]:
             scene = mandelbulb_scene.MandelbulbScene(
-                material=MandelbulbMaterial(
+                material=MulticolorMaterial(
                     glossiness=glossiness,
                     reflected_fraction=1.0,
                 ),
