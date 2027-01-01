@@ -6,3 +6,17 @@
 **.png
 **.gif
 !gallery/*
+
+# datasets: nothing is tracked unless opted in; the first two lines also catch a datasets link
+/datasets
+!/datasets/
+/datasets/**
+!/datasets/**/
+!/datasets/**/.gitignore
+
+# figures: the same
+/figures
+!/figures/
+/figures/**
+!/figures/**/
+!/figures/**/.gitignore

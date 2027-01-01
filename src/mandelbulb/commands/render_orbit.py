@@ -28,6 +28,9 @@ NUM_PIXELS: int = 800
 ## averaging smooths jagged edges, and the noise of blurred reflections
 NUM_PASSES: int = 16
 
+## in the repository, wherever the command is run from; git ignores what is saved there
+FIGURES_DIR: Path = Path(__file__).resolve().parents[3] / "figures"
+
 ##
 ## === COMMAND
 ##
@@ -66,12 +69,12 @@ def render_orbit(
     num_frames: int,
 ) -> None:
     """
-    Save frames spread evenly over one orbit, in a folder inside the current one.
+    Save frames spread evenly over one orbit, in a folder inside `figures/mandelbulb_orbit/`.
 
-    The folder is named after the material and the number of frames, so that two orbits never mix; the same two again replace the frames.
+    The material and the number of frames are one level each, so that two orbits never mix; the same two again replace the frames.
     """
     material_name = get_material_name(material)
-    output_dir = Path.cwd() / f"mandelbulb_orbit-material={material_name}-num_frames={num_frames}"
+    output_dir = FIGURES_DIR / "mandelbulb_orbit" / f"material={material_name}" / f"num_frames={num_frames}"
     manage_log.log_task(f"rendering {num_frames} frames")
     scene = MandelbulbScene(material=material)
     first_orbital_camera = OrbitalCamera(

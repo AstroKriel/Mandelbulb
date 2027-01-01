@@ -112,37 +112,43 @@ class TestRenderOrbit(unittest.TestCase):
     ) -> None:
         with (
             tempfile.TemporaryDirectory() as temporary_dir,
-            contextlib.chdir(temporary_dir),
+            tempfile.TemporaryDirectory() as current_dir,
+            contextlib.chdir(current_dir),
             mock.patch.multiple(
                 render_orbit,
                 NUM_PIXELS=8,
                 NUM_PASSES=1,
+                FIGURES_DIR=Path(temporary_dir),
             ),
         ):
             run_tool("--dry-run", "render-orbit", "--num-frames", "3")
             self.assertEqual(list(Path(temporary_dir).iterdir()), [])
             run_tool("render-orbit", "--num-frames", "3")
-            output_dir = Path(temporary_dir) / "mandelbulb_orbit-material=gold-num_frames=3"
+            output_dir = Path(temporary_dir) / "mandelbulb_orbit" / "material=gold" / "num_frames=3"
             self.assertEqual(
                 sorted(_file_path.name for _file_path in output_dir.iterdir()),
                 ["mandelbulb_0000.png", "mandelbulb_0001.png", "mandelbulb_0002.png"],
             )
+            ## nothing lands where the command is run from
+            self.assertEqual(list(Path(current_dir).iterdir()), [])
 
     def test_each_material_gets_its_own_folder(
         self,
     ) -> None:
         with (
             tempfile.TemporaryDirectory() as temporary_dir,
-            contextlib.chdir(temporary_dir),
+            tempfile.TemporaryDirectory() as current_dir,
+            contextlib.chdir(current_dir),
             mock.patch.multiple(
                 render_orbit,
                 NUM_PIXELS=8,
                 NUM_PASSES=1,
+                FIGURES_DIR=Path(temporary_dir),
             ),
         ):
             for material_name in material_types.MATERIALS:
                 run_tool("render-orbit", "--material", material_name, "--num-frames", "1")
-            num_folders = len(list(Path(temporary_dir).iterdir()))
+            num_folders = len(list((Path(temporary_dir) / "mandelbulb_orbit").iterdir()))
             self.assertEqual(num_folders, len(material_types.MATERIALS))
 
     def test_number_of_frames_must_be_positive(

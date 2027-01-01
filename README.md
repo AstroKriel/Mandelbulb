@@ -42,7 +42,11 @@ Drag to rotate, drag with the right button or use the arrow keys to pan, scroll 
 uv run mandelbulb render-orbit --material copper --num-frames 36
 ```
 
-This saves frames from all the way around the fractal, in a folder inside the current one.
+This saves frames from all the way around the fractal, in `figures/mandelbulb_orbit/`, wherever you run it from, with a folder for each choice:
+
+```text
+figures/mandelbulb_orbit/material=copper/num_frames=36/mandelbulb_0000.png
+```
 
 ### Making your own material
 
